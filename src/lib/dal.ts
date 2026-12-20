@@ -1,0 +1,99 @@
+import "server-only";
+
+import { cache } from "react";
+import { notFound, redirect } from "next/navigation";
+import { and, eq, isNull } from "drizzle-orm";
+import { z } from "zod";
+import { auth } from "@/auth";
+import { getDb } from "@/db";
+import { batches, enrollments, type User, type UserRole } from "@/db/schema";
+import { resolveActiveUser } from "@/lib/auth/activation";
+import { roleHome } from "@/lib/rbac";
+
+/**
+ * Data Access Layer (docs/08-v1-architecture-blueprint.md §2.4).
+ * Every protected page and Server Action must go through these helpers before
+ * reading or writing data. Roles/permissions are read fresh from the DB
+ * (database sessions + activation guard), never trusted from the client.
+ */
+
+export type SessionUser = User;
+
+const uuidSchema = z.uuid();
+
+function isUuid(value: string): boolean {
+  return uuidSchema.safeParse(value).success;
+}
+
+/** Current active, allowlisted user (memoized per request), or null. */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId || !isUuid(userId)) return null;
+  return resolveActiveUser(userId);
+});
+
+/** Redirects to /sign-in when there is no valid, active, allowlisted session. */
+export async function requireUser(): Promise<SessionUser> {
+  const user = await getSessionUser();
+  if (!user) redirect("/sign-in");
+  return user;
+}
+
+/** Requires one of the given roles; other signed-in roles go to their own home. */
+export async function requireRole(...roles: UserRole[]): Promise<SessionUser> {
+  const user = await requireUser();
+  if (!roles.includes(user.role)) redirect(roleHome(user.role));
+  return user;
+}
+
+/** Admin, or the teacher assigned to this batch. */
+export async function requireTeacherBatch(batchId: string): Promise<SessionUser> {
+  const user = await requireRole("teacher", "admin");
+  if (user.role === "admin") return user;
+  if (!isUuid(batchId)) notFound();
+
+  const [batch] = await getDb()
+    .select({ id: batches.id })
+    .from(batches)
+    .where(and(eq(batches.id, batchId), eq(batches.teacherId, user.id)))
+    .limit(1);
+  if (!batch) notFound();
+  return user;
+}
+
+/** Admin, or a teacher with at least one batch in this course (D6). */
+export async function requireTeacherCourse(courseId: string): Promise<SessionUser> {
+  const user = await requireRole("teacher", "admin");
+  if (user.role === "admin") return user;
+  if (!isUuid(courseId)) notFound();
+
+  const [batch] = await getDb()
+    .select({ id: batches.id })
+    .from(batches)
+    .where(and(eq(batches.courseId, courseId), eq(batches.teacherId, user.id)))
+    .limit(1);
+  if (!batch) notFound();
+  return user;
+}
+
+/** Admin, or a student with an active (not removed) enrollment in this batch. */
+export async function requireStudentBatch(batchId: string): Promise<SessionUser> {
+  const user = await requireRole("student", "admin");
+  if (user.role === "admin") return user;
+  if (!isUuid(batchId)) notFound();
+
+  const [enrollment] = await getDb()
+    .select({ id: enrollments.id })
+    .from(enrollments)
+    .where(
+      and(
+        eq(enrollments.batchId, batchId),
+        eq(enrollments.studentId, user.id),
+        isNull(enrollments.removedAt),
+      ),
+    )
+    .limit(1);
+  if (!enrollment) notFound();
+  return user;
+}

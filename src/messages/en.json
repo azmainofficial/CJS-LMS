@@ -1,0 +1,84 @@
+{
+  "Metadata": {
+    "title": "Creative Juniors LMS",
+    "description": "A playful, story-driven STEM learning adventure for ages 8–14 — in English and Bengali."
+  },
+  "Common": {
+    "brand": "Creative Juniors LMS",
+    "languageLabel": "Language",
+    "english": "English",
+    "bangla": "বাংলা"
+  },
+  "SignIn": {
+    "metaTitle": "Sign in",
+    "badge": "STEM adventure • Ages 8–14",
+    "title": "Learn STEM like it's an adventure.",
+    "subtitle": "Story missions, quick quizzes, hands-on robot builds, and XP — guided by your robot buddy, in English and Bengali.",
+    "cardHeading": "Sign in",
+    "cardSubtitle": "Use the Google account that was added to your Creative Juniors batch.",
+    "googleButton": "Continue with Google",
+    "allowlistNote": "Accounts are created by your teacher or admin. Public sign-up is not available.",
+    "pilotCoursesHeading": "Pilot courses",
+    "courseRobotics": "Robotics for Juniors",
+    "courseIot": "IoT & Advanced Robotics Level 1",
+    "features": {
+      "storyMap": {
+        "title": "Story-map missions",
+        "description": "Follow a visual path of chapters — every mission moves the story forward."
+      },
+      "video": {
+        "title": "Watch & answer",
+        "description": "Theory videos pause for quick check-ins so nothing gets missed."
+      },
+      "build": {
+        "title": "Build & submit",
+        "description": "Complete hands-on missions, earn XP and badges, and unlock the next chapter."
+      }
+    },
+    "footerNote": "Closed learning space — only approved Creative Juniors accounts can sign in.",
+    "notOnList": "Not on the list yet? See how to get access",
+    "errors": {
+      "accessDenied": "This Google account is not on the approved list. Ask your teacher or admin to add it.",
+      "generic": "We couldn't sign you in. Please try again."
+    }
+  },
+  "Pending": {
+    "metaTitle": "Getting access",
+    "title": "Not on the list yet?",
+    "subtitle": "Creative Juniors is a closed learning space. Every account is added by a teacher or admin before it can sign in.",
+    "step1Title": "Ask your teacher or admin",
+    "step1Text": "Share the Google account email you want to use (a parent's account is fine for younger students) and ask them to add it to your course batch.",
+    "step2Title": "Use that exact Google account",
+    "step2Text": "Once it's added, come back and sign in with the same Google account. You'll go straight to your own adventure.",
+    "step3Title": "Already added but still blocked?",
+    "step3Text": "Make sure you picked the right Google account, then ask your teacher to check that your invite is still active.",
+    "backToSignIn": "Back to sign in"
+  },
+  "RoleHome": {
+    "studentMetaTitle": "Student home",
+    "teacherMetaTitle": "Teacher home",
+    "adminMetaTitle": "Admin home",
+    "studentTitle": "Hi, {name}! Your adventure is getting ready.",
+    "studentSubtitle": "Your story map, theory videos, quizzes and hands-on missions will live right here.",
+    "teacherTitle": "Welcome, {name}!",
+    "teacherSubtitle": "Your batches, class overview, mission authoring and submission reviews will live right here.",
+    "adminTitle": "Welcome to the admin console, {name}!",
+    "adminSubtitle": "The allowlist, users, courses, batches and enrollments will be managed right here.",
+    "fallbackName": "explorer",
+    "accountHeading": "Your account",
+    "emailLabel": "Email",
+    "roleLabel": "Role",
+    "scaffoldNote": "Milestone M0 is complete: the project foundation is in place, and the next step is the admin setup and learning loop from the v1 blueprint.",
+    "signOut": "Sign out"
+  },
+  "Roles": {
+    "admin": "Admin",
+    "teacher": "Teacher",
+    "student": "Student"
+  },
+  "NotFound": {
+    "title": "This page flew off the story map.",
+    "description": "The page you were looking for doesn't exist or has moved.",
+    "backToSignIn": "Back to sign in"
+  }
+}

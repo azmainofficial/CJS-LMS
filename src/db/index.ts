@@ -1,0 +1,37 @@
+import "server-only";
+
+import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import * as schema from "./schema";
+
+export type Database = PostgresJsDatabase<typeof schema>;
+
+/**
+ * Lazy singleton so importing this module during `next build` (before env vars
+ * exist) never opens a connection. Works against Neon (v1) and a self-hosted
+ * Postgres on a VPS (later) by changing only `DATABASE_URL`.
+ */
+const globalForDb = globalThis as unknown as {
+  __crjSql?: ReturnType<typeof postgres>;
+  __crjDb?: Database;
+};
+
+export function getDb(): Database {
+  if (!globalForDb.__crjDb) {
+    const url = process.env.DATABASE_URL;
+    if (!url) {
+      throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local and fill it in.");
+    }
+    const sql = postgres(url, {
+      // `prepare: false` keeps compatibility with Neon's pooled (PgBouncer) endpoint.
+      prepare: false,
+      // One connection per serverless instance; fine for v1 traffic. Raise later on a VPS.
+      max: 1,
+      idle_timeout: 20,
+      connect_timeout: 10,
+    });
+    globalForDb.__crjSql = sql;
+    globalForDb.__crjDb = drizzle(sql, { schema });
+  }
+  return globalForDb.__crjDb;
+}
