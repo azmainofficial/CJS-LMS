@@ -3,9 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, Bot, CheckCircle2, PlayCircle, Wrench } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { signInWithGoogleAction } from "@/actions/auth";
+import { signInLocalDevAction, signInWithGoogleAction } from "@/actions/auth";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
+import { isLocalDevAuthEnabled, LOCAL_DEV_DEMO_ACCOUNTS } from "@/lib/auth/local-dev";
 import { getSessionUser } from "@/lib/dal";
 import { roleHome } from "@/lib/rbac";
 
@@ -126,6 +127,44 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
                 {t("googleButton")}
               </Button>
             </form>
+
+            {isLocalDevAuthEnabled() ? (
+              <div className="mt-5 rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-4">
+                <p className="text-xs font-bold tracking-wide text-primary uppercase">
+                  {t("localDevHeading")}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {t("localDevSubtitle")}
+                </p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {LOCAL_DEV_DEMO_ACCOUNTS.map((account) => (
+                    <form key={account.email} action={signInLocalDevAction}>
+                      <input type="hidden" name="email" value={account.email} />
+                      <Button
+                        type="submit"
+                        variant="outline"
+                        size="sm"
+                        className="w-full rounded-xl text-xs font-semibold"
+                      >
+                        {t(`localDevRoles.${account.role}`)}
+                      </Button>
+                    </form>
+                  ))}
+                </div>
+                <form action={signInLocalDevAction} className="mt-3 flex gap-2">
+                  <input
+                    type="email"
+                    name="email"
+                    required
+                    placeholder={t("localDevEmailPlaceholder")}
+                    className="h-9 min-w-0 flex-1 rounded-xl border bg-background px-3 text-xs outline-none focus:border-primary"
+                  />
+                  <Button type="submit" size="sm" variant="secondary" className="rounded-xl text-xs">
+                    {t("localDevSubmit")}
+                  </Button>
+                </form>
+              </div>
+            ) : null}
 
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               {t("allowlistNote")}

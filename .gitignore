@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# local embedded database & dev uploads
+/.local-data/
+
 # vercel
 .vercel
 

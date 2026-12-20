@@ -6,6 +6,9 @@ import * as schema from "./schema";
 
 export type Database = PostgresJsDatabase<typeof schema>;
 
+/** Transaction handle passed by `db.transaction(async (tx) => ...)`. */
+export type DbTransaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
 /**
  * Lazy singleton so importing this module during `next build` (before env vars
  * exist) never opens a connection. Works against Neon (v1) and a self-hosted
@@ -25,6 +28,8 @@ export function getDb(): Database {
     const sql = postgres(url, {
       // `prepare: false` keeps compatibility with Neon's pooled (PgBouncer) endpoint.
       prepare: false,
+      // Skip startup type-introspection query (faster cold starts + PGlite socket compatibility).
+      fetch_types: false,
       // One connection per serverless instance; fine for v1 traffic. Raise later on a VPS.
       max: 1,
       idle_timeout: 20,

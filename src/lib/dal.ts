@@ -3,12 +3,12 @@ import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { and, eq, isNull } from "drizzle-orm";
-import { z } from "zod";
 import { auth } from "@/auth";
 import { getDb } from "@/db";
 import { batches, enrollments, type User, type UserRole } from "@/db/schema";
 import { resolveActiveUser } from "@/lib/auth/activation";
 import { roleHome } from "@/lib/rbac";
+import { isUuid } from "@/lib/uuid";
 
 /**
  * Data Access Layer (docs/08-v1-architecture-blueprint.md §2.4).
@@ -18,12 +18,6 @@ import { roleHome } from "@/lib/rbac";
  */
 
 export type SessionUser = User;
-
-const uuidSchema = z.uuid();
-
-function isUuid(value: string): boolean {
-  return uuidSchema.safeParse(value).success;
-}
 
 /** Current active, allowlisted user (memoized per request), or null. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {

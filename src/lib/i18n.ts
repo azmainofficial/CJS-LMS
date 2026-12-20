@@ -8,6 +8,11 @@ function intlLocale(locale: AppLocale): string {
   return locale === "bn" ? "bn-BD" : "en-GB";
 }
 
+/** Picks the localized value from a bilingual DB pair (docs/08 §6.8). */
+export function pick<T>(locale: AppLocale, text: { en: T; bn: T }): T {
+  return text[locale];
+}
+
 export function formatNumber(value: number, locale: AppLocale): string {
   return new Intl.NumberFormat(intlLocale(locale)).format(value);
 }

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local embedded Postgres data + scratch scripts (never committed).
+    ".local-data/**",
   ]),
 ]);
 

@@ -1,11 +1,8 @@
 import "server-only";
 
 import { and, asc, eq } from "drizzle-orm";
-import type { Database } from "@/db";
+import type { DbTransaction } from "@/db";
 import { missions, studentMissionState } from "@/db/schema";
-
-/** Transaction handle passed by `db.transaction(async (tx) => ...)`. */
-export type DbTransaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 /**
  * Seeds one `student_mission_state` row per published mission in a course:

@@ -30,7 +30,7 @@ async function main() {
     throw new Error("DATABASE_URL is not set. Add it to .env.local and run again.");
   }
 
-  const sqlClient = postgres(databaseUrl, { max: 1, prepare: false });
+  const sqlClient = postgres(databaseUrl, { max: 1, prepare: false, fetch_types: false });
   try {
     const db = drizzle(sqlClient, { schema });
 
@@ -84,6 +84,35 @@ async function main() {
       .update(users)
       .set({ role: "admin", isActive: true, updatedAt: new Date() })
       .where(sql`lower(${users.email}) = ${adminEmail}`);
+
+    // In local dev mode, also seed demo teacher + student allowlist rows so all 3 roles work immediately.
+    if (process.env.NODE_ENV !== "production" && process.env.LOCAL_DEV_AUTH === "true") {
+      const localDemoRows = [
+        { email: "teacher@local.test", role: "teacher" as const, displayName: "Local Teacher" },
+        { email: "student@local.test", role: "student" as const, displayName: "Local Student" },
+      ];
+      for (const demo of localDemoRows) {
+        const [found] = await db
+          .select({ id: allowlistEntries.id })
+          .from(allowlistEntries)
+          .where(
+            and(
+              sql`lower(${allowlistEntries.email}) = ${demo.email}`,
+              ne(allowlistEntries.status, "revoked"),
+            ),
+          )
+          .limit(1);
+        if (!found) {
+          await db.insert(allowlistEntries).values({
+            email: demo.email,
+            role: demo.role,
+            displayName: demo.displayName,
+            status: "invited",
+          });
+          console.log(`Allowlisted local demo ${demo.role}: ${demo.email}`);
+        }
+      }
+    }
 
     console.log(
       `Badges seeded: ${BADGE_SEED.length} · Avatar catalog: ${AVATAR_CATALOG.skins.length} skins, ${AVATAR_CATALOG.hairs.length} hairs, ${AVATAR_CATALOG.outfits.length} outfits, ${AVATAR_CATALOG.accessories.length} accessories`,
