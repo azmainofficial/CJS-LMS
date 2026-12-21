@@ -9,7 +9,7 @@ const LABEL_KEYS: Record<AppLocale, "english" | "bangla"> = {
 };
 
 /**
- * EN / বাংলা toggle shown in the header on every page.
+ * EN / বাংলা segmented arcade toggle shown in the header on every page.
  * Works without client JS (progressive enhancement via Server Actions);
  * `setLocaleAction` writes the NEXT_LOCALE cookie and re-renders the app.
  */
@@ -20,7 +20,7 @@ export async function LanguageToggle() {
     <div
       role="group"
       aria-label={t("languageLabel")}
-      className="inline-flex shrink-0 items-center rounded-full border bg-muted/60 p-0.5"
+      className="rbx-track inline-flex shrink-0 items-center rounded-xl p-0.5"
     >
       {locales.map((item) => {
         const active = item === locale;
@@ -31,10 +31,10 @@ export async function LanguageToggle() {
               lang={item}
               aria-pressed={active}
               className={cn(
-                "rounded-full px-2.5 py-1 text-xs font-semibold transition-colors",
+                "rounded-lg px-2.5 py-1 text-xs font-black transition",
                 active
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
+                  ? "bg-gradient-to-b from-[#28C2FF] to-[#0090F0] text-white shadow-[0_2px_0_#0062B0]"
+                  : "text-[#47648A] hover:text-[#0F274A]",
               )}
             >
               {t(LABEL_KEYS[item])}

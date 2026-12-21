@@ -9,7 +9,9 @@ export default defineConfig({
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "",
+    // Supabase: migrations need the direct/session connection (port 5432).
+    // The app runtime keeps using the pooled DATABASE_URL (port 6543).
+    url: process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL || "",
   },
   strict: true,
   verbose: true,

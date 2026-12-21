@@ -154,6 +154,8 @@ export const submissionMedia = pgTable(
     sizeBytes: integer("size_bytes").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    backedUpAt: timestamp("backed_up_at", { withTimezone: true }),
+    storageDeletedAt: timestamp("storage_deleted_at", { withTimezone: true }),
   },
   (t) => [
     index("submission_media_student_mission_idx").on(t.studentId, t.missionId),

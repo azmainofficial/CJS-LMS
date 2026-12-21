@@ -27,9 +27,14 @@ Built by a solo founder (5–10 hrs/week, <\$20/month budget) for 200–500 stud
 
 - [x] **Product, Story & Technical Q&A** (tracks 01–07)
 - [x] **Architecture & Database Schema Blueprint** (track 08)
-- [x] **M0 — Project scaffold & v1 schema** (all tables, auth/DAL skeleton, seed, bilingual shell, gates)
-- [ ] **M1 — Admin setup, auth & role homes** (only the `/sign-in`, `/pending`, `/student`, `/teacher`, `/admin` skeleton exists so far)
-- [ ] **M2–M8 — Learning loop, teacher tools, admin tools, rewards, hardening**
+- [x] **M0–M1 — Scaffold, Auth, Allowlist, RBAC, i18n & 100% Local Dev Mode** (`PGlite` + local dev sign-in)
+- [x] **M2 — Admin Setup** (allowlist, users, courses, batches, enrollments)
+- [x] **M3 — Mission Authoring** (teacher workspace, 5-step bilingual mission editor, student preview, publish seeding)
+- [x] **M4 — Student Core Loop** (dashboard, story map + list view, YouTube soft-lock pause player, shuffled quiz with mascot hints)
+- [x] **M5 — Submissions & Teacher Review** (photo upload + private media delivery, atomic approval + XP + next-chapter unlock, notifications)
+- [x] **M6 — Rewards & Avatar Basics** (layered 2D cartoon `AvatarRenderer`, `/student/avatar` picker, milestone badge evaluator, teacher `awardBadge`, unlock celebration)
+- [x] **M7 — Teacher Class Overview & Attendance** (batch "Needs Attention" box, visual roster with manual unlock + badge award + mark absent, `Asia/Dhaka` attendance grid)
+- [x] **M8 — Hardening & Pilot Content** (allowlist self-lockout guard, bilingual error/loading boundaries, `db:seed:pilot` for both pilot courses, full 6-gate validation)
 
 ---
 

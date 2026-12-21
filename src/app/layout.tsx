@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans_Bengali, Nunito } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AppProviders } from "@/components/game/app-providers";
 import { SiteHeader } from "@/components/layout/site-header";
 import { cn } from "@/lib/utils";
 import "./globals.css";
@@ -43,10 +44,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={locale} dir="ltr" className={cn(nunito.variable, notoSansBengali.variable)}>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <NextIntlClientProvider>
-          <div className="flex min-h-screen flex-col">
-            <SiteHeader />
-            <main className="flex flex-1 flex-col">{children}</main>
-          </div>
+          <AppProviders>
+            <div className="flex min-h-screen flex-col">
+              <SiteHeader />
+              <main className="flex flex-1 flex-col">{children}</main>
+            </div>
+          </AppProviders>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -17,7 +17,9 @@
     "db:check": "drizzle-kit check",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed.ts",
+    "db:seed:pilot": "tsx scripts/seed-pilot.ts",
     "db:local": "tsx scripts/local-pg.ts",
+    "models:build": "npx -y -p sculta-3d sculta eval --strict --scene --pivot center --out public/models/bibo-robot.glb --render .local-data/bibo-preview.png --size 640 assets/sculta/bibo-robot.sculta",
     "gen:secret": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64'))\""
   },
   "dependencies": {
@@ -38,6 +40,8 @@
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
     "shadcn": "^4.24.1",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0",
     "tw-animate-css": "^1.5.0",
     "zod": "^4.6.7"
   },
@@ -48,6 +52,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",

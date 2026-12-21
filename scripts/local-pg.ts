@@ -1,4 +1,5 @@
 import { mkdirSync } from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
@@ -7,7 +8,28 @@ const DATA_DIR = path.resolve(process.cwd(), ".local-data", "pgdata");
 const HOST = process.env.LOCAL_PG_HOST ?? "127.0.0.1";
 const PORT = Number(process.env.LOCAL_PG_PORT ?? "5432");
 
+function isPortListening(host: string, port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = net.createConnection({ host, port });
+    socket.once("connect", () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once("error", () => {
+      socket.destroy();
+      resolve(false);
+    });
+  });
+}
+
 async function main() {
+  if (await isPortListening(HOST, PORT)) {
+    console.log(
+      `Local PostgreSQL is already running on ${HOST}:${PORT} — you can use it right away!`,
+    );
+    return;
+  }
+
   mkdirSync(DATA_DIR, { recursive: true });
 
   const db = new PGlite(DATA_DIR);

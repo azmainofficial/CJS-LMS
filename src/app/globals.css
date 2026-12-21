@@ -47,89 +47,521 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Creative Juniors Official Brand Palette
+   Teal #009B85 | Royal Purple #7C2A90 | Berry Pink #EC1D5A | Tangerine #F6921E | Gold #FBB03B */
 :root {
-    --background: oklch(0.995 0.004 280);
-    --foreground: oklch(0.17 0.02 280);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.17 0.02 280);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.17 0.02 280);
-    --primary: oklch(0.52 0.21 275);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.96 0.015 275);
-    --secondary-foreground: oklch(0.25 0.04 275);
-    --muted: oklch(0.965 0.008 280);
-    --muted-foreground: oklch(0.48 0.02 280);
-    --accent: oklch(0.955 0.02 275);
-    --accent-foreground: oklch(0.25 0.04 275);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.91 0.012 280);
-    --input: oklch(0.91 0.012 280);
-    --ring: oklch(0.6 0.18 275);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.875rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: #f5f9ff;
+    --foreground: #1b1f3b;
+    --card: #ffffff;
+    --card-foreground: #1b1f3b;
+    --popover: #ffffff;
+    --popover-foreground: #1b1f3b;
+    --primary: #009b85;
+    --primary-foreground: #ffffff;
+    --secondary: #f3e8ff;
+    --secondary-foreground: #581a68;
+    --muted: #eef4fc;
+    --muted-foreground: #525b7a;
+    --accent: #fff3e0;
+    --accent-foreground: #9a4f06;
+    --destructive: #ec1d5a;
+    --border: #dce7f7;
+    --input: #d6e2f5;
+    --ring: #009b85;
+    --chart-1: #009b85;
+    --chart-2: #7c2a90;
+    --chart-3: #f6921e;
+    --chart-4: #ec1d5a;
+    --chart-5: #fbb03b;
+    --radius: 1rem;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #1b1f3b;
+    --sidebar-primary: #009b85;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #eef4fc;
+    --sidebar-accent-foreground: #1b1f3b;
+    --sidebar-border: #dce7f7;
+    --sidebar-ring: #009b85;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
     @apply bg-background text-foreground;
-    }
+  }
   html {
     @apply font-sans;
-    }
+  }
 }
 
-/* BN pages lead with Noto Sans Bengali (unlayered so it beats the `font-sans`
-   utility on <body>). Latin-only strings fall back to Nunito. */
 html[lang="bn"] body {
   font-family: var(--font-bengali), var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ============================================================================
+   CREATIVE JUNIORS 3D TOY-GAME DESIGN SYSTEM (Nano Banana Brand System)
+   ============================================================================ */
+
+.game-world-bg {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(251, 176, 59, 0.16), transparent 34%),
+    radial-gradient(circle at 88% 12%, rgba(124, 42, 144, 0.11), transparent 36%),
+    radial-gradient(circle at 50% 92%, rgba(0, 155, 133, 0.13), transparent 44%),
+    linear-gradient(180deg, #fffdf8 0%, #f1f7ff 48%, #f4f2ff 100%);
+}
+
+.game-grid-overlay {
+  background-image:
+    radial-gradient(rgba(124, 42, 144, 0.08) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+}
+
+/* Glossy white 3D toy card */
+.game-card-3d {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  border: 2px solid #dce7f7;
+  box-shadow:
+    0 6px 0 #d5e2f5,
+    0 14px 28px -10px rgba(27, 31, 59, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Colorful 3D toy feature tiles (Sign-In & Highlights) */
+.toy-tile-teal {
+  background: linear-gradient(180deg, #10c4aa 0%, #009b85 100%);
+  border: 2px solid #5eead4;
+  box-shadow: 0 7px 0 #006e5e, 0 14px 24px -8px rgba(0, 155, 133, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.toy-tile-orange {
+  background: linear-gradient(180deg, #ffb13d 0%, #f6921e 100%);
+  border: 2px solid #fde68a;
+  box-shadow: 0 7px 0 #c06808, 0 14px 24px -8px rgba(246, 146, 30, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+
+.toy-tile-purple {
+  background: linear-gradient(180deg, #9d3fb5 0%, #7c2a90 100%);
+  border: 2px solid #d8b4fe;
+  box-shadow: 0 7px 0 #551964, 0 14px 24px -8px rgba(124, 42, 144, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Tactile 3D pushable brand buttons */
+.game-btn-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  border-radius: 1rem;
+  transition: transform 110ms cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 110ms ease, filter 110ms ease;
+  user-select: none;
+}
+
+.game-btn-3d:active:not(:disabled) {
+  transform: translateY(4px);
+}
+
+/* Berry Pink primary CTA (#EC1D5A) */
+.game-btn-pink {
+  background: linear-gradient(180deg, #ff3a73 0%, #ec1d5a 100%);
+  color: #ffffff;
+  border: 2px solid #ff85a8;
+  box-shadow: 0 5px 0 #b01040, 0 10px 20px -6px rgba(236, 29, 90, 0.48), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+.game-btn-pink:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.game-btn-pink:active:not(:disabled) {
+  box-shadow: 0 1px 0 #b01040;
+}
+
+/* Royal Purple (#7C2A90) */
+.game-btn-primary {
+  background: linear-gradient(180deg, #9d3fb5 0%, #7c2a90 100%);
+  color: #ffffff;
+  border: 2px solid #d8b4fe;
+  box-shadow: 0 5px 0 #551964, 0 10px 20px -6px rgba(124, 42, 144, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.38);
+}
+.game-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.game-btn-primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 #551964;
+}
+
+/* Vibrant Teal (#009B85) */
+.game-btn-emerald {
+  background: linear-gradient(180deg, #12bfa6 0%, #009b85 100%);
+  color: #ffffff;
+  border: 2px solid #5eead4;
+  box-shadow: 0 5px 0 #006c5c, 0 10px 20px -6px rgba(0, 155, 133, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+.game-btn-emerald:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.game-btn-emerald:active:not(:disabled) {
+  box-shadow: 0 1px 0 #006c5c;
+}
+
+/* Sunny Tangerine Orange (#F6921E) */
+.game-btn-gold {
+  background: linear-gradient(180deg, #ffb443 0%, #f6921e 100%);
+  color: #ffffff;
+  border: 2px solid #fde68a;
+  box-shadow: 0 5px 0 #c26a09, 0 10px 20px -6px rgba(246, 146, 30, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.48);
+}
+.game-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+.game-btn-gold:active:not(:disabled) {
+  box-shadow: 0 1px 0 #c26a09;
+}
+
+/* Sky Cyan */
+.game-btn-cyan {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: #ffffff;
+  border: 2px solid #7dd3fc;
+  box-shadow: 0 5px 0 #075985, 0 10px 20px -6px rgba(14, 165, 233, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+.game-btn-cyan:active:not(:disabled) {
+  box-shadow: 0 1px 0 #075985;
+}
+
+/* Rainbow Creative Juniors XP bar */
+.cj-rainbow-bar {
+  background: linear-gradient(90deg, #009b85 0%, #7c2a90 38%, #ec1d5a 70%, #f6921e 100%);
+}
+
+/* 3D circular level pedestal nodes (bright sky cloud style) */
+.game-node-completed {
+  background: linear-gradient(180deg, #1ad1b6 0%, #009b85 100%);
+  border: 4px solid #99f6e4;
+  box-shadow:
+    0 8px 0 #006c5c,
+    0 14px 24px -4px rgba(0, 155, 133, 0.45),
+    inset 0 4px 0 rgba(255, 255, 255, 0.45);
+}
+
+.game-node-available {
+  background: linear-gradient(180deg, #a84ac2 0%, #7c2a90 100%);
+  border: 4px solid #e9d5ff;
+  box-shadow:
+    0 9px 0 #551964,
+    0 0 28px rgba(124, 42, 144, 0.45),
+    inset 0 4px 0 rgba(255, 255, 255, 0.45);
+}
+
+.game-node-locked {
+  background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+  border: 4px solid #f1f5f9;
+  box-shadow:
+    0 7px 0 #94a3b8,
+    inset 0 3px 0 rgba(255, 255, 255, 0.7);
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  70% { transform: scale(1.26); opacity: 0; }
+  100% { transform: scale(1.26); opacity: 0; }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.1s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-ring {
+    animation: none !important;
+    opacity: 0.4;
+  }
+  .game-btn-3d {
+    transition: none !important;
+  }
+  .game-btn-3d:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+/* ============================================================================
+   FROSTED LIQUID-GLASS ROBLOX ARCADE HUD, BUTTONS & WIDGET SYSTEM
+   Translucent Frosted Glass + Soft Diffused Sky Shadows + Glossy Colored Pills
+   ============================================================================ */
+
+.rbx-sky-stage {
+  background: linear-gradient(180deg, #32b4ff 0%, #6acfff 42%, #b6e7ff 78%, #e4f7ff 100%);
+}
+
+/* Translucent Frosted-Glass Top Navigation Header */
+.rbx-topbar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(240, 249, 255, 0.56) 100%
+  );
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 10px 32px -10px rgba(10, 62, 128, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Frosted Translucent Glass Pill Track (for top nav & mode switchers) */
+.rbx-track {
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 8px 24px -8px rgba(10, 62, 128, 0.16),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92);
+}
+
+/* Floating Frosted Liquid-Glass Widget Panel */
+.rbx-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.76) 0%,
+    rgba(244, 251, 255, 0.64) 100%
+  );
+  backdrop-filter: blur(22px) saturate(1.45);
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 14px 36px -10px rgba(10, 62, 128, 0.2),
+    0 4px 12px -4px rgba(10, 62, 128, 0.1),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+}
+
+/* Sleek Compact Translucent Glass Widget Pill */
+.rbx-pill {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(240, 249, 255, 0.58) 100%
+  );
+  backdrop-filter: blur(20px) saturate(1.45);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 10px 26px -8px rgba(10, 62, 128, 0.18),
+    0 3px 8px -3px rgba(10, 62, 128, 0.08),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.94);
+}
+
+/* Shared Glossy Specular Highlight Cap for all .rbx-btn-* Arcade Buttons */
+.rbx-btn-play,
+.rbx-btn-blue,
+.rbx-btn-gold,
+.rbx-btn-purple,
+.rbx-btn-red,
+.rbx-btn-white {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  transition:
+    transform 130ms cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    box-shadow 130ms ease,
+    filter 130ms ease,
+    background-color 130ms ease;
+}
+
+.rbx-btn-play::before,
+.rbx-btn-blue::before,
+.rbx-btn-gold::before,
+.rbx-btn-purple::before,
+.rbx-btn-red::before {
+  content: "";
+  position: absolute;
+  inset: 2px 6px auto 6px;
+  height: 44%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+/* Iconic Glossy Roblox Bright Green PLAY Button with Soft Emerald Glow Shadow */
+.rbx-btn-play {
+  background: linear-gradient(180deg, #2be890 0%, #10c874 55%, #06ad60 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(167, 252, 212, 0.85);
+  box-shadow:
+    0 10px 24px -6px rgba(6, 173, 96, 0.52),
+    0 3px 0 rgba(0, 128, 70, 0.65),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+.rbx-btn-play:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+  box-shadow:
+    0 14px 28px -6px rgba(6, 173, 96, 0.58),
+    0 4px 0 rgba(0, 128, 70, 0.65);
+}
+.rbx-btn-play:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 4px 12px -4px rgba(6, 173, 96, 0.45),
+    0 1px 0 rgba(0, 128, 70, 0.7);
+}
+
+/* Vibrant Glossy Sky Blue Pill Button with Soft Blue Glow Shadow */
+.rbx-btn-blue {
+  background: linear-gradient(180deg, #43c6ff 0%, #17a4ff 55%, #0088eb 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(173, 233, 255, 0.85);
+  box-shadow:
+    0 10px 22px -6px rgba(0, 136, 235, 0.48),
+    0 3px 0 rgba(0, 96, 176, 0.55),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+}
+.rbx-btn-blue:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+}
+.rbx-btn-blue:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 8px -2px rgba(0, 136, 235, 0.45);
+}
+
+/* Sunny Toy Gold Pill Button */
+.rbx-btn-gold {
+  background: linear-gradient(180deg, #ffe766 0%, #ffc814 55%, #f5a600 100%);
+  color: #4a2500;
+  border: 1.5px solid rgba(255, 246, 184, 0.9);
+  box-shadow:
+    0 10px 20px -6px rgba(245, 166, 0, 0.44),
+    0 3px 0 rgba(199, 125, 0, 0.5),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.6);
+}
+.rbx-btn-gold:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.04);
+}
+.rbx-btn-gold:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* Vivid Arcade Purple Pill Button */
+.rbx-btn-purple {
+  background: linear-gradient(180deg, #b66eff 0%, #8e44ff 55%, #7224e6 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(226, 200, 255, 0.85);
+  box-shadow:
+    0 10px 20px -6px rgba(114, 36, 230, 0.45),
+    0 3px 0 rgba(79, 22, 173, 0.55),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+}
+.rbx-btn-purple:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+}
+.rbx-btn-purple:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* Berry Coral Red Pill Button */
+.rbx-btn-red {
+  background: linear-gradient(180deg, #ff638e 0%, #ff3366 55%, #e0174d 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 186, 206, 0.85);
+  box-shadow:
+    0 10px 20px -6px rgba(224, 23, 77, 0.45),
+    0 3px 0 rgba(168, 13, 57, 0.55),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+}
+.rbx-btn-red:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+}
+.rbx-btn-red:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* Translucent Frosted-Glass White Cap (secondary / utility pills) */
+.rbx-btn-white {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  color: #13315c;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 8px 20px -8px rgba(10, 62, 128, 0.18),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+}
+.rbx-btn-white:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-1px);
+}
+.rbx-btn-white:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Frosted Liquid-Glass 3D Island Floating Callout Widget */
+.rbx-callout {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(244, 251, 255, 0.78) 100%
+  );
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 22px 44px -12px rgba(10, 62, 128, 0.28),
+    0 6px 16px -6px rgba(10, 62, 128, 0.12),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
+}
+
+.rbx-callout-header-active {
+  background: linear-gradient(
+    90deg,
+    rgba(42, 186, 255, 0.88) 0%,
+    rgba(0, 146, 245, 0.78) 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.rbx-callout-header-completed {
+  background: linear-gradient(
+    90deg,
+    rgba(16, 200, 116, 0.9) 0%,
+    rgba(0, 166, 94, 0.8) 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.rbx-callout-header-locked {
+  background: linear-gradient(
+    90deg,
+    rgba(100, 116, 139, 0.85) 0%,
+    rgba(71, 85, 105, 0.78) 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+/* Shiny animated streak inside XP progress bars */
+.rbx-xp-fill {
+  position: relative;
+  background: linear-gradient(90deg, #10c874 0%, #17a4ff 55%, #8e44ff 100%);
+}
+.rbx-xp-fill::after {
+  content: "";
+  position: absolute;
+  inset: 1px 4px auto 4px;
+  height: 40%;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

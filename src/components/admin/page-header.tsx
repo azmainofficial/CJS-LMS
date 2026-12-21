@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Shared heading for admin pages. */
+/** Shared executive heading for admin console pages. */
 export function AdminPageHeader({
   icon,
   title,
@@ -11,20 +11,18 @@ export function AdminPageHeader({
   subtitle: string;
 }) {
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex items-start gap-3.5">
       {icon ? (
         <span
           aria-hidden
-          className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700 ring-1 ring-violet-200/70"
         >
           {icon}
         </span>
       ) : null}
       <div className="min-w-0">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          {subtitle}
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{title}</h1>
+        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-500">{subtitle}</p>
       </div>
     </div>
   );

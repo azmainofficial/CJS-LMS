@@ -174,6 +174,17 @@ export async function updateAllowlistRole(
       }
 
       const now = new Date();
+      let syncedUserId: string | null = null;
+      if (accepted) {
+        syncedUserId = await findTargetUserId(tx, {
+          userId: entry.acceptedBy,
+          email: entry.email,
+        });
+        if (syncedUserId === actor.id && input.role !== "admin") {
+          return actionError("cannotChangeOwnRole");
+        }
+      }
+
       await tx
         .update(allowlistEntries)
         .set(
@@ -183,18 +194,11 @@ export async function updateAllowlistRole(
         )
         .where(eq(allowlistEntries.id, entry.id));
 
-      let syncedUserId: string | null = null;
-      if (accepted) {
-        syncedUserId = await findTargetUserId(tx, {
-          userId: entry.acceptedBy,
-          email: entry.email,
-        });
-        if (syncedUserId) {
-          await tx
-            .update(users)
-            .set({ role: input.role, updatedAt: now })
-            .where(eq(users.id, syncedUserId));
-        }
+      if (accepted && syncedUserId) {
+        await tx
+          .update(users)
+          .set({ role: input.role, updatedAt: now })
+          .where(eq(users.id, syncedUserId));
       }
 
       await writeAudit(tx, {
@@ -243,6 +247,17 @@ export async function revokeInvite(
       if (!entry) return actionError("entryNotFound");
       if (entry.status === "revoked") return actionError("alreadyRevoked");
 
+      const targetUserId = await findTargetUserId(tx, {
+        userId: entry.acceptedBy,
+        email: entry.email,
+      });
+      if (
+        targetUserId === actor.id ||
+        entry.email.toLowerCase() === actor.email.toLowerCase()
+      ) {
+        return actionError("cannotDeactivateSelf");
+      }
+
       await tx
         .update(allowlistEntries)
         .set({ status: "revoked" })
@@ -251,10 +266,6 @@ export async function revokeInvite(
       // Revoking also deactivates the linked user and kills their DB sessions
       // in the same transaction (docs/08 §2.2 rule 5). Re-inviting the email
       // later re-arms activation.
-      const targetUserId = await findTargetUserId(tx, {
-        userId: entry.acceptedBy,
-        email: entry.email,
-      });
       if (targetUserId) {
         await tx
           .update(users)

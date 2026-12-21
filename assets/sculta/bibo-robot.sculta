@@ -1,0 +1,45 @@
+# Creative Juniors LMS — Bibo 3D Robot Mascot (Brand Palette, Sculta-Pipe, Z-up)
+# Colors matched to Creative Juniors logo:
+#   Teal #009B85 | Purple #7C2A90 | Orange #F6921E | Berry Pink #EC1D5A | Gold #FBB03B
+
+# --- Head (Vibrant Teal beveled helmet) ---
+head = box(1.45, 1.05, 1.02) | bevel(all, 0.24, segs=3) | move(0, 0, 1.55) | mat("cj_teal", color=(0.0, 0.61, 0.52), metallic=0.35, roughness=0.22)
+
+# Dark glossy visor inset on front
+visor = box(1.12, 0.22, 0.56) | bevel(all, 0.08, segs=2) | move(0, -0.47, 1.54) | mat("dark_visor", color=(0.08, 0.10, 0.18), metallic=0.82, roughness=0.12)
+
+# Glowing Sunny Gold / Cyan eyes & happy smile
+eye_l = sphere(0.11, segs=20, rings=14) | scale(1.0, 0.45, 1.15) | move(-0.27, -0.57, 1.58) | mat("cj_gold_glow", color=(0.98, 0.78, 0.22), metallic=0.1, roughness=0.15, emissive=(1.0, 0.76, 0.15))
+eye_r = sphere(0.11, segs=20, rings=14) | scale(1.0, 0.45, 1.15) | move(0.27, -0.57, 1.58) | mat("cj_gold_glow", color=(0.98, 0.78, 0.22), metallic=0.1, roughness=0.15, emissive=(1.0, 0.76, 0.15))
+smile = box(0.34, 0.06, 0.06) | bevel(all, 0.02, segs=2) | move(0, -0.57, 1.38) | mat("cj_gold_glow", color=(0.98, 0.78, 0.22), metallic=0.1, roughness=0.15, emissive=(1.0, 0.76, 0.15))
+
+# Sunny Tangerine Orange ear bolts
+ear_l = cyl(0.19, 0.20, segs=24, axis=x) | bevel(all, 0.02, segs=2) | move(-0.78, 0, 1.55) | mat("cj_orange", color=(0.96, 0.57, 0.12), metallic=0.45, roughness=0.22)
+ear_r = cyl(0.19, 0.20, segs=24, axis=x) | bevel(all, 0.02, segs=2) | move(0.78, 0, 1.55) | mat("cj_orange", color=(0.96, 0.57, 0.12), metallic=0.45, roughness=0.22)
+
+# Antenna: Berry Pink base + Teal stem + glowing Gold star orb
+antenna_base = cyl(0.15, 0.08, segs=20) | move(0, 0, 2.08) | mat("cj_pink", color=(0.93, 0.11, 0.35), metallic=0.35, roughness=0.22)
+antenna_stem = cyl(0.04, 0.38, segs=16) | move(0, 0, 2.28) | mat("cj_teal", color=(0.0, 0.61, 0.52), metallic=0.35, roughness=0.22)
+antenna_orb = sphere(0.16, segs=24, rings=16) | move(0, 0, 2.52) | mat("cj_gold_glow", color=(0.98, 0.78, 0.22), metallic=0.1, roughness=0.15, emissive=(1.0, 0.72, 0.12))
+
+# --- Neck ---
+neck = cyl(0.24, 0.22, segs=24) | move(0, 0, 0.98) | mat("dark_metal", color=(0.20, 0.23, 0.32), metallic=0.65, roughness=0.32)
+
+# --- Torso (Royal Purple Creative Juniors armor) ---
+torso = box(1.12, 0.82, 0.98) | bevel(all, 0.18, segs=3) | move(0, 0, 0.45) | mat("cj_purple", color=(0.49, 0.16, 0.56), metallic=0.35, roughness=0.25)
+
+# Chest reactor ring (Orange) + glowing Berry Pink core
+core_ring = torus(0.22, 0.05, segs=24, rings=12) | rot(90, 0, 0) | move(0, -0.41, 0.50) | mat("cj_orange", color=(0.96, 0.57, 0.12), metallic=0.45, roughness=0.22)
+core_orb = sphere(0.14, segs=20, rings=14) | scale(1.0, 0.55, 1.0) | move(0, -0.41, 0.50) | mat("cj_pink_glow", color=(0.93, 0.11, 0.35), metallic=0.15, roughness=0.15, emissive=(0.95, 0.18, 0.42))
+
+# --- Arms + Berry Pink Shoulder Joints ---
+shoulder_l = sphere(0.17, segs=18, rings=12) | move(-0.66, 0, 0.68) | mat("cj_pink", color=(0.93, 0.11, 0.35), metallic=0.35, roughness=0.22)
+shoulder_r = sphere(0.17, segs=18, rings=12) | move(0.66, 0, 0.68) | mat("cj_pink", color=(0.93, 0.11, 0.35), metallic=0.35, roughness=0.22)
+arm_l = cyl(0.14, 0.62, segs=20) | bevel(all, 0.018, segs=2) | rot(0, 16, 0) | move(-0.80, 0, 0.36) | mat("cj_teal", color=(0.0, 0.61, 0.52), metallic=0.35, roughness=0.22)
+arm_r = cyl(0.14, 0.62, segs=20) | bevel(all, 0.018, segs=2) | rot(0, -16, 0) | move(0.80, 0, 0.36) | mat("cj_teal", color=(0.0, 0.61, 0.52), metallic=0.35, roughness=0.22)
+hand_l = sphere(0.15, segs=18, rings=12) | move(-0.89, 0, 0.05) | mat("cj_orange", color=(0.96, 0.57, 0.12), metallic=0.45, roughness=0.22)
+hand_r = sphere(0.15, segs=18, rings=12) | move(0.89, 0, 0.05) | mat("cj_orange", color=(0.96, 0.57, 0.12), metallic=0.45, roughness=0.22)
+
+# --- Hover Thruster Base ---
+thruster_cone = cone(0.42, 0.26, 0.24, segs=24) | move(0, 0, -0.14) | mat("dark_metal", color=(0.20, 0.23, 0.32), metallic=0.7, roughness=0.3)
+hover_ring = torus(0.48, 0.06, segs=32, rings=14) | move(0, 0, -0.34) | mat("cj_teal_glow", color=(0.0, 0.72, 0.62), metallic=0.1, roughness=0.15, emissive=(0.0, 0.82, 0.70))

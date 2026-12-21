@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { and, eq, isNull } from "drizzle-orm";
 import { auth } from "@/auth";
 import { getDb } from "@/db";
-import { batches, enrollments, type User, type UserRole } from "@/db/schema";
+import { batches, enrollments, missions, studentMissionState, type User, type UserRole } from "@/db/schema";
 import { resolveActiveUser } from "@/lib/auth/activation";
 import { roleHome } from "@/lib/rbac";
 import { isUuid } from "@/lib/uuid";
@@ -90,4 +90,41 @@ export async function requireStudentBatch(batchId: string): Promise<SessionUser>
     .limit(1);
   if (!enrollment) notFound();
   return user;
+}
+
+/**
+ * Verifies in one query that:
+ * (a) the mission is `published`,
+ * (b) the student has a non-locked `student_mission_state`, and
+ * (c) the student has an active (non-removed) enrollment in a batch of that course.
+ */
+export async function hasStudentMissionAccess(
+  studentId: string,
+  missionId: string,
+): Promise<boolean> {
+  if (!isUuid(studentId) || !isUuid(missionId)) return false;
+
+  const [row] = await getDb()
+    .select({ stateStatus: studentMissionState.status })
+    .from(missions)
+    .innerJoin(
+      studentMissionState,
+      and(
+        eq(studentMissionState.missionId, missions.id),
+        eq(studentMissionState.studentId, studentId),
+      ),
+    )
+    .innerJoin(batches, eq(batches.courseId, missions.courseId))
+    .innerJoin(
+      enrollments,
+      and(
+        eq(enrollments.batchId, batches.id),
+        eq(enrollments.studentId, studentId),
+        isNull(enrollments.removedAt),
+      ),
+    )
+    .where(and(eq(missions.id, missionId), eq(missions.status, "published")))
+    .limit(1);
+
+  return Boolean(row && row.stateStatus !== "locked");
 }

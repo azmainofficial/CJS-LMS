@@ -41,9 +41,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
       const email = normalizeEmail(user.email ?? "");
       if (!email) return false;
 
-      // Google sends `email_verified`; treat an explicit false as untrusted.
+      // Google sends `email_verified`; fail closed unless explicitly true.
       const emailVerified = (profile as { email_verified?: boolean } | undefined)?.email_verified;
-      if (emailVerified === false) return false;
+      if (emailVerified !== true) return false;
 
       const db = getDb();
 

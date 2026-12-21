@@ -16,6 +16,8 @@ export async function setLocaleAction(locale: string): Promise<void> {
     path: "/",
     maxAge: LOCALE_COOKIE_MAX_AGE,
     sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
   });
 
   revalidatePath("/", "layout");

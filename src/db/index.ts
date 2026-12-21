@@ -25,11 +25,15 @@ export function getDb(): Database {
     if (!url) {
       throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local and fill it in.");
     }
+    const isLocalUrl =
+      url.includes("127.0.0.1") || url.includes("localhost");
     const sql = postgres(url, {
       // `prepare: false` keeps compatibility with Neon's pooled (PgBouncer) endpoint.
       prepare: false,
       // Skip startup type-introspection query (faster cold starts + PGlite socket compatibility).
       fetch_types: false,
+      // Enforce TLS in production unless explicitly targeting a local socket/loopback.
+      ssl: process.env.NODE_ENV === "production" && !isLocalUrl ? "require" : undefined,
       // One connection per serverless instance; fine for v1 traffic. Raise later on a VPS.
       max: 1,
       idle_timeout: 20,
