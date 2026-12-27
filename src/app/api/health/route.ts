@@ -35,7 +35,12 @@ export async function GET() {
   } catch (err) {
     const code =
       err && typeof err === "object" && "code" in err ? String((err as { code?: unknown }).code) : undefined;
-    const hint = !process.env.DATABASE_URL
+    const hasDbUrl = Boolean(
+      process.env.DATABASE_URL ||
+        process.env.POSTGRES_URL ||
+        process.env.POSTGRES_PRISMA_URL,
+    );
+    const hint = !hasDbUrl
       ? "DATABASE_URL is not set"
       : code
         ? `DB error (${code})`

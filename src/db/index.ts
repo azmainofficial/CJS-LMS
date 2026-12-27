@@ -21,9 +21,14 @@ const globalForDb = globalThis as unknown as {
 
 export function getDb(): Database {
   if (!globalForDb.__crjDb) {
-    const url = process.env.DATABASE_URL;
+    const url =
+      process.env.DATABASE_URL ||
+      process.env.POSTGRES_URL ||
+      process.env.POSTGRES_PRISMA_URL;
     if (!url) {
-      throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local and fill it in.");
+      throw new Error(
+        "DATABASE_URL (or Vercel's POSTGRES_URL) is not set. Copy .env.example to .env.local or connect Supabase in Vercel.",
+      );
     }
     const isLocalUrl =
       url.includes("127.0.0.1") || url.includes("localhost");

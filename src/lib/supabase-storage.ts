@@ -12,7 +12,9 @@ const DEFAULT_BUCKET = "student-submissions";
 export const MAX_COMPRESSED_VIDEO_BYTES = 12 * 1024 * 1024;
 
 function getSupabaseUrl(): string {
-  return (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim().replace(/\/+$/, "");
+  return (process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "")
+    .trim()
+    .replace(/\/+$/, "");
 }
 
 function getSupabaseSecretKey(): string {

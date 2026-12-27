@@ -32,6 +32,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
 
   return {
     ...authConfig,
+    secret: process.env.AUTH_SECRET || process.env.SUPABASE_JWT_SECRET,
     trustHost: true,
     adapter: DrizzleAdapter(getDb(), {
       usersTable: users,
