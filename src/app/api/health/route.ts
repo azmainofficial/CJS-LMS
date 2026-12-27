@@ -32,11 +32,19 @@ export async function GET() {
         headers: { "Cache-Control": "no-store" },
       },
     );
-  } catch {
+  } catch (err) {
+    const code =
+      err && typeof err === "object" && "code" in err ? String((err as { code?: unknown }).code) : undefined;
+    const hint = !process.env.DATABASE_URL
+      ? "DATABASE_URL is not set"
+      : code
+        ? `DB error (${code})`
+        : "DB connection failed";
     return NextResponse.json(
       {
         ok: false,
         db: "unreachable",
+        hint,
         storage,
         timestamp: new Date().toISOString(),
       },

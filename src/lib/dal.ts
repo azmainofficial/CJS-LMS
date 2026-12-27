@@ -1,11 +1,20 @@
 import "server-only";
 
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { auth } from "@/auth";
 import { getDb } from "@/db";
-import { batches, enrollments, missions, studentMissionState, type User, type UserRole } from "@/db/schema";
+import {
+  batches,
+  enrollments,
+  missions,
+  sessions,
+  studentMissionState,
+  type User,
+  type UserRole,
+} from "@/db/schema";
 import { resolveActiveUser } from "@/lib/auth/activation";
 import { roleHome } from "@/lib/rbac";
 import { isUuid } from "@/lib/uuid";
@@ -21,10 +30,38 @@ export type SessionUser = User;
 
 /** Current active, allowlisted user (memoized per request), or null. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
-  const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId || !isUuid(userId)) return null;
-  return resolveActiveUser(userId);
+  // 1. Direct database session lookup (works identically for Password & OAuth sessions,
+  //    even if Google OAuth env vars are not configured on beta deploys).
+  const cookieStore = await cookies();
+  const token =
+    cookieStore.get("__Secure-authjs.session-token")?.value ??
+    cookieStore.get("authjs.session-token")?.value;
+
+  if (token) {
+    try {
+      const [row] = await getDb()
+        .select({ userId: sessions.userId })
+        .from(sessions)
+        .where(and(eq(sessions.sessionToken, token), gt(sessions.expires, new Date())))
+        .limit(1);
+
+      if (row?.userId && isUuid(row.userId)) {
+        return resolveActiveUser(row.userId);
+      }
+    } catch (err) {
+      console.error("Direct session lookup failed:", err);
+    }
+  }
+
+  // 2. Fallback to Auth.js `auth()` (fail-closed to null so /sign-in never 500s).
+  try {
+    const session = await auth();
+    const userId = session?.user?.id;
+    if (!userId || !isUuid(userId)) return null;
+    return resolveActiveUser(userId);
+  } catch {
+    return null;
+  }
 });
 
 /** Redirects to /sign-in when there is no valid, active, allowlisted session. */

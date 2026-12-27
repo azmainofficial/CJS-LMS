@@ -3,8 +3,8 @@
 import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, ne, sql } from "drizzle-orm";
-import { signIn, signOut } from "@/auth";
+import { and, eq, ne, sql } from "drizzle-orm";
+import { signIn } from "@/auth";
 import { getDb } from "@/db";
 import { allowlistEntries, sessions, users } from "@/db/schema";
 import { isLocalDevAuthEnabled } from "@/lib/auth/local-dev";
@@ -219,7 +219,22 @@ export async function signInLocalDevAction(formData: FormData): Promise<void> {
   redirect("/");
 }
 
-/** Deletes the database session and returns to /sign-in. */
+/** Deletes the database session and clears session cookies, then returns to /sign-in. */
 export async function signOutAction(): Promise<void> {
-  await signOut({ redirectTo: "/sign-in" });
+  const cookieStore = await cookies();
+  const token =
+    cookieStore.get("__Secure-authjs.session-token")?.value ??
+    cookieStore.get("authjs.session-token")?.value;
+
+  if (token) {
+    try {
+      await getDb().delete(sessions).where(eq(sessions.sessionToken, token));
+    } catch {
+      // ignore DB cleanup error on sign-out
+    }
+  }
+
+  cookieStore.delete("__Secure-authjs.session-token");
+  cookieStore.delete("authjs.session-token");
+  redirect("/sign-in");
 }

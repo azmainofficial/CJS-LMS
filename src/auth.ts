@@ -23,18 +23,25 @@ import { normalizeEmail } from "@/lib/email";
  *   never evaluated at build time when env vars are absent.
  * - Roles and deactivation are enforced fresh in the DAL on every request.
  */
-export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
-  ...authConfig,
-  trustHost: true,
-  adapter: DrizzleAdapter(getDb(), {
-    usersTable: users,
-    accountsTable: accounts,
-    sessionsTable: sessions,
-    verificationTokensTable: verificationTokens,
-  }),
-  session: { strategy: "database" },
-  providers: [Google],
-  callbacks: {
+export const { handlers, auth, signIn, signOut } = NextAuth(() => {
+  const hasGoogleOAuth = Boolean(
+    process.env.AUTH_GOOGLE_ID?.trim() &&
+      process.env.AUTH_GOOGLE_SECRET?.trim() &&
+      !process.env.AUTH_GOOGLE_ID.includes("local-dev-placeholder"),
+  );
+
+  return {
+    ...authConfig,
+    trustHost: true,
+    adapter: DrizzleAdapter(getDb(), {
+      usersTable: users,
+      accountsTable: accounts,
+      sessionsTable: sessions,
+      verificationTokensTable: verificationTokens,
+    }),
+    session: { strategy: "database" },
+    providers: hasGoogleOAuth ? [Google] : [],
+    callbacks: {
     async signIn({ user, account, profile }) {
       if (account?.provider !== "google") return false;
 
@@ -78,4 +85,5 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
       return session;
     },
   },
-}));
+  };
+});
