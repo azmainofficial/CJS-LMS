@@ -39,8 +39,8 @@ export function getDb(): Database {
       fetch_types: false,
       // Enforce TLS in production unless explicitly targeting a local socket/loopback.
       ssl: process.env.NODE_ENV === "production" && !isLocalUrl ? "require" : undefined,
-      // One connection per serverless instance; fine for v1 traffic. Raise later on a VPS.
-      max: 1,
+      // Allow parallel Promise.all queries per serverless invocation via Supavisor transaction pooler.
+      max: 5,
       idle_timeout: 20,
       connect_timeout: 10,
     });
