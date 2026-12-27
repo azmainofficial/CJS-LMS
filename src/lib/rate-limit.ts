@@ -69,8 +69,10 @@ export async function consumeRateLimit(
   rule: RateLimitRule,
   now: Date = new Date(),
 ): Promise<RateLimitResult> {
-  const reset = sql`${rateLimits.expiresAt} <= ${now}::timestamptz`;
   const expiresAt = new Date(now.getTime() + rule.windowSeconds * 1000);
+  const nowIso = now.toISOString();
+  const expiresAtIso = expiresAt.toISOString();
+  const reset = sql`${rateLimits.expiresAt} <= ${nowIso}::timestamptz`;
 
   const [row] = await db
     .insert(rateLimits)
@@ -79,8 +81,8 @@ export async function consumeRateLimit(
       target: rateLimits.key,
       set: {
         count: sql`case when ${reset} then 1 else ${rateLimits.count} + 1 end`,
-        windowStart: sql`case when ${reset} then ${now}::timestamptz else ${rateLimits.windowStart} end`,
-        expiresAt: sql`case when ${reset} then ${expiresAt}::timestamptz else ${rateLimits.expiresAt} end`,
+        windowStart: sql`case when ${reset} then ${nowIso}::timestamptz else ${rateLimits.windowStart} end`,
+        expiresAt: sql`case when ${reset} then ${expiresAtIso}::timestamptz else ${rateLimits.expiresAt} end`,
       },
     })
     .returning({ count: rateLimits.count, expiresAt: rateLimits.expiresAt });
