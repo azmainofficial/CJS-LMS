@@ -4,11 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Award,
   Bell,
+  Coins,
   Gamepad2,
   LogOut,
   Palette,
+  ShoppingBag,
   Star,
+  Users,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -26,6 +30,7 @@ interface StudentGameTopBarProps {
   avatar?: AvatarConfig | null;
   level: number;
   xp: number;
+  coins: number;
   nextLevelXp: number;
   xpProgressPercent: number;
   completedStars: number;
@@ -45,6 +50,7 @@ export function StudentGameTopBar({
   avatar,
   level,
   xp,
+  coins,
   nextLevelXp,
   xpProgressPercent,
   completedStars,
@@ -62,6 +68,9 @@ export function StudentGameTopBar({
     pathname.startsWith("/student/courses") ||
     pathname.startsWith("/student/missions");
   const isAvatar = pathname.startsWith("/student/avatar");
+  const isShop = pathname.startsWith("/student/shop");
+  const isCommunity = pathname.startsWith("/student/community");
+  const isCertificates = pathname.startsWith("/student/certificates");
   const isNotifications = pathname.startsWith("/student/notifications");
 
   const unreadText = formatNumber(unreadCount, locale);
@@ -87,7 +96,7 @@ export function StudentGameTopBar({
             />
           </Link>
 
-          {/* CENTER: Frosted Liquid-Glass Pill Nav Dock */}
+          {/* CENTER: Frosted Liquid-Glass Pill Nav Dock (icon-only on lg, labels from xl) */}
           <nav
             aria-label={t("ariaLabel")}
             className="rbx-track hidden items-center gap-1 rounded-full p-1 lg:flex"
@@ -95,40 +104,91 @@ export function StudentGameTopBar({
             <Link
               href="/student"
               onClick={() => play("click")}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-black tracking-wide transition ${
+              aria-label={t("myAdventure")}
+              title={t("myAdventure")}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
                 isAdventure
                   ? "rbx-btn-blue"
                   : "text-[#1E3B63] hover:bg-white/65 hover:text-[#008AE6]"
               }`}
             >
               <Gamepad2 aria-hidden className="size-4" />
-              <span>{t("myAdventure")}</span>
+              <span className="hidden xl:inline">{t("myAdventure")}</span>
+            </Link>
+
+            <Link
+              href="/student/community"
+              onClick={() => play("click")}
+              aria-label={t("myClass")}
+              title={t("myClass")}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
+                isCommunity
+                  ? "rbx-btn-blue"
+                  : "text-[#1E3B63] hover:bg-white/65 hover:text-[#008AE6]"
+              }`}
+            >
+              <Users aria-hidden className="size-4 text-[#0088EB]" />
+              <span className="hidden xl:inline">{t("myClass")}</span>
             </Link>
 
             <Link
               href="/student/avatar"
               onClick={() => play("click")}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-black tracking-wide transition ${
+              aria-label={t("avatar")}
+              title={t("avatar")}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
                 isAvatar
                   ? "rbx-btn-purple"
                   : "text-[#1E3B63] hover:bg-white/65 hover:text-[#7224E6]"
               }`}
             >
               <Palette aria-hidden className="size-4 text-[#8B3DFF]" />
-              <span>{t("avatar")}</span>
+              <span className="hidden xl:inline">{t("avatar")}</span>
+            </Link>
+
+            <Link
+              href="/student/shop"
+              onClick={() => play("click")}
+              aria-label={t("shop")}
+              title={t("shop")}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
+                isShop
+                  ? "rbx-btn-play"
+                  : "text-[#1E3B63] hover:bg-white/65 hover:text-[#008A55]"
+              }`}
+            >
+              <ShoppingBag aria-hidden className="size-4 text-[#00B06F]" />
+              <span className="hidden xl:inline">{t("shop")}</span>
+            </Link>
+
+            <Link
+              href="/student/certificates"
+              onClick={() => play("click")}
+              aria-label={t("certificates")}
+              title={t("certificates")}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
+                isCertificates
+                  ? "rbx-btn-gold"
+                  : "text-[#1E3B63] hover:bg-white/65 hover:text-[#C77D00]"
+              }`}
+            >
+              <Award aria-hidden className="size-4 text-[#B77900]" />
+              <span className="hidden xl:inline">{t("certificates")}</span>
             </Link>
 
             <Link
               href="/student/notifications"
               onClick={() => play("click")}
-              className={`relative inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-black tracking-wide transition ${
+              aria-label={t("notifications")}
+              title={t("notifications")}
+              className={`relative inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
                 isNotifications
                   ? "rbx-btn-gold"
                   : "text-[#1E3B63] hover:bg-white/65 hover:text-[#C77D00]"
               }`}
             >
               <Bell aria-hidden className="size-4 text-[#F59E0B]" />
-              <span>{t("notifications")}</span>
+              <span className="hidden xl:inline">{t("notifications")}</span>
               {unreadCount > 0 ? (
                 <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#FF2E63] px-1.5 py-0.5 text-[10px] font-black text-white shadow-sm">
                   {unreadText}
@@ -137,14 +197,24 @@ export function StudentGameTopBar({
             </Link>
           </nav>
 
-          {/* RIGHT: Frosted Glass Player Profile XP Pill + Circular Utility Caps */}
+          {/* RIGHT: Coins Pill + Frosted Glass Player Profile XP Pill + Utility Caps */}
           <div className="flex shrink-0 items-center gap-2">
+            {/* Learning-Earned Coins Balance Pill -> Avatar Shop */}
+            <Link
+              href="/student/shop"
+              onClick={() => play("click")}
+              title={t("shop")}
+              className="rbx-btn-gold inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black"
+            >
+              <Coins aria-hidden className="size-3.5 text-[#78350F]" />
+              <span>{formatNumber(coins, locale)}</span>
+            </Link>
             {/* Upgraded Frosted Glass Player Profile & Shiny XP Bar Pill */}
             <Link
               href="/student/avatar"
               onClick={() => play("click")}
               title={studentName}
-              className="rbx-btn-white hidden items-center gap-2.5 rounded-full py-1 pr-3 pl-1.5 sm:inline-flex"
+              className="rbx-btn-white hidden items-center gap-2.5 rounded-full py-1 pr-3 pl-1.5 xl:inline-flex"
             >
               <div className="relative">
                 <AvatarRenderer
@@ -180,8 +250,8 @@ export function StudentGameTopBar({
               </span>
             </Link>
 
-            {/* Compact Mobile Level Chip */}
-            <div className="rbx-btn-gold inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-black sm:hidden">
+            {/* Compact Level Chip (shown whenever the full profile pill is hidden) */}
+            <div className="rbx-btn-gold inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-black xl:hidden">
               <Star aria-hidden className="size-3.5 fill-[#4A2500] text-[#4A2500]" />
               <span>{tHud("levelShort", { level: formatNumber(level, locale) })}</span>
             </div>
@@ -238,50 +308,86 @@ export function StudentGameTopBar({
                 title={t("signOut")}
                 className="rbx-btn-white inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-black hover:text-[#E0174D] sm:px-3.5"
               >
-                <LogOut aria-hidden className="size-3.5 sm:hidden" />
-                <span className="hidden sm:inline">{t("signOut")}</span>
+                <LogOut aria-hidden className="size-3.5 xl:hidden" />
+                <span className="hidden xl:inline">{t("signOut")}</span>
               </button>
             </form>
           </div>
         </div>
       </header>
 
-      {/* Mobile Floating Bottom Arcade Nav Dock */}
+      {/* Mobile Floating Bottom Arcade Nav Dock (6 compact items, safe on narrow phones) */}
       <nav
         aria-label={t("ariaLabel")}
-        className="rbx-panel fixed inset-x-3 bottom-3 z-50 grid grid-cols-3 gap-2 rounded-2xl p-1.5 lg:hidden"
+        className="rbx-panel fixed inset-x-2 bottom-2 z-50 grid grid-cols-6 gap-1 rounded-2xl p-1 sm:inset-x-3 sm:bottom-3 sm:gap-1.5 sm:p-1.5 lg:hidden"
       >
         <Link
           href="/student"
           onClick={() => play("click")}
-          className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-black transition ${
+          aria-label={t("myAdventure")}
+          className={`flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9px] leading-tight font-black transition sm:py-2 sm:text-[10px] ${
             isAdventure ? "rbx-btn-blue" : "text-[#47648A] hover:bg-[#EEF6FF]"
           }`}
         >
-          <Gamepad2 aria-hidden className="size-4" />
-          <span className="truncate">{t("myAdventure")}</span>
+          <Gamepad2 aria-hidden className="size-4 shrink-0" />
+          <span className="w-full truncate text-center">{t("myAdventure")}</span>
+        </Link>
+        <Link
+          href="/student/community"
+          onClick={() => play("click")}
+          aria-label={t("myClass")}
+          className={`flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9px] leading-tight font-black transition sm:py-2 sm:text-[10px] ${
+            isCommunity ? "rbx-btn-blue" : "text-[#47648A] hover:bg-[#EEF6FF]"
+          }`}
+        >
+          <Users aria-hidden className="size-4 shrink-0" />
+          <span className="w-full truncate text-center">{t("myClass")}</span>
         </Link>
         <Link
           href="/student/avatar"
           onClick={() => play("click")}
-          className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-black transition ${
+          aria-label={t("avatar")}
+          className={`flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9px] leading-tight font-black transition sm:py-2 sm:text-[10px] ${
             isAvatar ? "rbx-btn-purple" : "text-[#47648A] hover:bg-[#EEF6FF]"
           }`}
         >
-          <Palette aria-hidden className="size-4" />
-          <span className="truncate">{t("avatar")}</span>
+          <Palette aria-hidden className="size-4 shrink-0" />
+          <span className="w-full truncate text-center">{t("avatar")}</span>
+        </Link>
+        <Link
+          href="/student/shop"
+          onClick={() => play("click")}
+          aria-label={t("shop")}
+          className={`flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9px] leading-tight font-black transition sm:py-2 sm:text-[10px] ${
+            isShop ? "rbx-btn-play" : "text-[#47648A] hover:bg-[#EEF6FF]"
+          }`}
+        >
+          <ShoppingBag aria-hidden className="size-4 shrink-0" />
+          <span className="w-full truncate text-center">{t("shop")}</span>
+        </Link>
+        <Link
+          href="/student/certificates"
+          onClick={() => play("click")}
+          aria-label={t("certificates")}
+          className={`flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9px] leading-tight font-black transition sm:py-2 sm:text-[10px] ${
+            isCertificates ? "rbx-btn-gold" : "text-[#47648A] hover:bg-[#EEF6FF]"
+          }`}
+        >
+          <Award aria-hidden className="size-4 shrink-0" />
+          <span className="w-full truncate text-center">{t("certificates")}</span>
         </Link>
         <Link
           href="/student/notifications"
           onClick={() => play("click")}
-          className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-black transition ${
+          aria-label={t("notifications")}
+          className={`relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9px] leading-tight font-black transition sm:py-2 sm:text-[10px] ${
             isNotifications ? "rbx-btn-gold" : "text-[#47648A] hover:bg-[#EEF6FF]"
           }`}
         >
-          <Bell aria-hidden className="size-4" />
-          <span className="truncate">{t("notifications")}</span>
+          <Bell aria-hidden className="size-4 shrink-0" />
+          <span className="w-full truncate text-center">{t("notifications")}</span>
           {unreadCount > 0 ? (
-            <span className="absolute top-1 right-4 inline-flex min-w-4 items-center justify-center rounded-full bg-[#FF2E63] px-1 text-[9px] font-black text-white">
+            <span className="absolute top-0.5 right-1 inline-flex min-w-4 items-center justify-center rounded-full bg-[#FF2E63] px-1 text-[9px] font-black text-white sm:top-1 sm:right-2">
               {unreadText}
             </span>
           ) : null}

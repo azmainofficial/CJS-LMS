@@ -5,3 +5,6 @@ export * from "./rewards";
 export * from "./curriculum";
 export * from "./progress";
 export * from "./system";
+export * from "./parents";
+export * from "./social";
+export * from "./activities";

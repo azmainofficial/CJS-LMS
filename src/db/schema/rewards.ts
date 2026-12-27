@@ -11,7 +11,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { users } from "./auth";
-import { badgeCategory } from "./enums";
+import { avatarItemSource, badgeCategory, coinReason } from "./enums";
 
 export const badges = pgTable(
   "badges",
@@ -51,5 +51,49 @@ export const studentBadges = pgTable(
   ],
 );
 
+export const coinEvents = pgTable(
+  "coin_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    amount: integer("amount").notNull(), // positive = earn, negative = spend
+    reason: coinReason("reason").notNull(),
+    refId: text("ref_id"), // missionId / quizId / itemId / awardId
+    awardedBy: uuid("awarded_by").references(() => users.id, { onDelete: "set null" }),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("coin_events_learning_once_uq")
+      .on(t.studentId, t.reason, t.refId)
+      .where(sql`${t.refId} is not null and ${t.reason} in ('mission_approved', 'first_try_quiz')`),
+    index("coin_events_student_idx").on(t.studentId, t.createdAt),
+    check("coin_events_nonzero_check", sql`${t.amount} <> 0`),
+  ],
+);
+
+export const studentAvatarItems = pgTable(
+  "student_avatar_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    itemId: text("item_id").notNull(),
+    source: avatarItemSource("source").notNull().default("purchase"),
+    awardedBy: uuid("awarded_by").references(() => users.id, { onDelete: "set null" }),
+    note: text("note"),
+    acquiredAt: timestamp("acquired_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("student_avatar_items_once_uq").on(t.studentId, t.itemId),
+    index("student_avatar_items_student_idx").on(t.studentId),
+  ],
+);
+
 export type Badge = typeof badges.$inferSelect;
 export type StudentBadge = typeof studentBadges.$inferSelect;
+export type CoinEvent = typeof coinEvents.$inferSelect;
+export type StudentAvatarItem = typeof studentAvatarItems.$inferSelect;

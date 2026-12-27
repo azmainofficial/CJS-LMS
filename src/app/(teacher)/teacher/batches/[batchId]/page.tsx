@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BarChart3,
   CalendarCheck2,
+  CalendarClock,
   ClipboardCheck,
   Sparkles,
+  Target,
 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AvatarRenderer } from "@/components/avatar/avatar-renderer";
+import { ParentLinkManager } from "@/components/parent/parent-link-manager";
 import { RosterActions } from "@/components/teacher/roster-actions";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/db";
@@ -22,6 +26,7 @@ import {
   courses,
   enrollments,
   missions,
+  parentReportLinks,
   quizAttempts,
   quizzes,
   studentMissionState,
@@ -33,6 +38,7 @@ import { requireTeacherBatch } from "@/lib/dal";
 import { todayInSchoolTimezone } from "@/lib/dates";
 import { formatNumber, pick } from "@/lib/i18n";
 import { levelForXp } from "@/lib/levels";
+import { applyDueMissionSchedulesForBatch } from "@/lib/schedules";
 
 type PageProps = {
   params: Promise<{ batchId: string }>;
@@ -46,6 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TeacherBatchOverviewPage({ params }: PageProps) {
   const { batchId } = await params;
   await requireTeacherBatch(batchId);
+  await applyDueMissionSchedulesForBatch(batchId);
 
   const locale = (await getLocale()) as AppLocale;
   const t = await getTranslations("TeacherBatch");
@@ -79,6 +86,42 @@ export default async function TeacherBatchOverviewPage({ params }: PageProps) {
     .orderBy(asc(users.displayName), asc(users.email));
 
   const studentIds = studentRows.map((s) => s.id);
+
+  // v2.2: active parent report links for this batch, grouped per student (no N+1 auth checks).
+  const now = new Date();
+  const activeReportLinks =
+    studentIds.length > 0
+      ? await db
+          .select({
+            id: parentReportLinks.id,
+            studentId: parentReportLinks.studentId,
+            createdAt: parentReportLinks.createdAt,
+            expiresAt: parentReportLinks.expiresAt,
+          })
+          .from(parentReportLinks)
+          .where(
+            and(
+              eq(parentReportLinks.batchId, batch.id),
+              inArray(parentReportLinks.studentId, studentIds),
+              isNull(parentReportLinks.revokedAt),
+              gt(parentReportLinks.expiresAt, now),
+            ),
+          )
+          .orderBy(desc(parentReportLinks.createdAt))
+      : [];
+  const reportLinksByStudent = new Map<
+    string,
+    { id: string; createdAt: string; expiresAt: string }[]
+  >();
+  for (const link of activeReportLinks) {
+    const list = reportLinksByStudent.get(link.studentId) ?? [];
+    list.push({
+      id: link.id,
+      createdAt: link.createdAt.toISOString(),
+      expiresAt: link.expiresAt.toISOString(),
+    });
+    reportLinksByStudent.set(link.studentId, list);
+  }
 
   const publishedMissions = await db
     .select({
@@ -239,6 +282,39 @@ export default async function TeacherBatchOverviewPage({ params }: PageProps) {
           >
             <CalendarCheck2 aria-hidden className="size-4" />
             {t("takeAttendance")}
+          </Link>
+          <Link
+            href={`/teacher/batches/${batch.id}/schedule`}
+            className={buttonVariants({
+              size: "sm",
+              variant: "outline",
+              className: "rounded-full font-semibold",
+            })}
+          >
+            <CalendarClock aria-hidden className="size-4" />
+            {t("scheduleLink")}
+          </Link>
+          <Link
+            href={`/teacher/batches/${batch.id}/insights`}
+            className={buttonVariants({
+              size: "sm",
+              variant: "outline",
+              className: "rounded-full font-semibold",
+            })}
+          >
+            <BarChart3 aria-hidden className="size-4" />
+            {t("insightsLink")}
+          </Link>
+          <Link
+            href={`/teacher/batches/${batch.id}/goals`}
+            className={buttonVariants({
+              size: "sm",
+              variant: "outline",
+              className: "rounded-full font-semibold",
+            })}
+          >
+            <Target aria-hidden className="size-4" />
+            {t("goalsLink")}
           </Link>
           <Link
             href={`/teacher/courses/${course.id}/missions`}
@@ -411,6 +487,12 @@ export default async function TeacherBatchOverviewPage({ params }: PageProps) {
                     nextLockedMission={nextLocked}
                     teacherBadges={teacherBadges}
                     isAbsentToday={todayAbsentSet.has(st.id)}
+                  />
+
+                  <ParentLinkManager
+                    studentId={st.id}
+                    batchId={batch.id}
+                    initialLinks={reportLinksByStudent.get(st.id) ?? []}
                   />
                 </li>
               );

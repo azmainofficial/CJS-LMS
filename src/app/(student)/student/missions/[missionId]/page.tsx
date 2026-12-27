@@ -10,6 +10,7 @@ import {
   HelpCircle,
   Lock,
   PlayCircle,
+  Puzzle,
   Sparkles,
   Wrench,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AvatarRenderer } from "@/components/avatar/avatar-renderer";
 import { RobotMascot } from "@/components/game/robot-mascot";
 import { ScrollQuestRail, ScrollStage } from "@/components/game/scroll-quest-track";
+import { MiniActivityPlayer } from "@/components/mini-activities/mini-activity-player";
 import { SubmissionPanel } from "@/components/mission/submission-panel";
 import { UnlockCelebration } from "@/components/mission/unlock-celebration";
 import { QuizRunner } from "@/components/quiz/quiz-runner";
@@ -24,6 +26,8 @@ import { YouTubePausePlayer } from "@/components/video/youtube-pause-player";
 import { getDb } from "@/db";
 import {
   courses,
+  miniActivities,
+  miniActivityAttempts,
   missions,
   pausePointAnswers,
   pausePoints,
@@ -38,6 +42,7 @@ import {
 import type { AppLocale } from "@/i18n/config";
 import { hasStudentMissionAccess, requireRole } from "@/lib/dal";
 import { formatNumber, pick } from "@/lib/i18n";
+import { toMiniActivityPlayView } from "@/lib/mini-activities";
 import { isUuid } from "@/lib/uuid";
 
 type PageProps = {
@@ -179,6 +184,38 @@ export default async function StudentMissionPage({ params }: PageProps) {
     submittedAttempts.length > 0
       ? Math.max(...submittedAttempts.map((a) => a.scorePercent ?? 0))
       : null;
+
+  // v2.2: optional interactive mini-activity (one per mission) + this student's attempt
+  const [miniActivity] = await db
+    .select()
+    .from(miniActivities)
+    .where(eq(miniActivities.missionId, mission.id))
+    .limit(1);
+  const miniActivityView = miniActivity
+    ? toMiniActivityPlayView({
+        id: miniActivity.id,
+        kind: miniActivity.kind,
+        titleEn: miniActivity.titleEn,
+        titleBn: miniActivity.titleBn,
+        payload: miniActivity.payload,
+      })
+    : null;
+  const [miniAttempt] = miniActivity
+    ? await db
+        .select({
+          passed: miniActivityAttempts.passed,
+          attemptsCount: miniActivityAttempts.attemptsCount,
+        })
+        .from(miniActivityAttempts)
+        .where(
+          and(
+            eq(miniActivityAttempts.activityId, miniActivity.id),
+            eq(miniActivityAttempts.studentId, student.id),
+          ),
+        )
+        .limit(1)
+    : [undefined];
+  const miniActivityPassed = Boolean(miniAttempt?.passed);
 
   // Load latest hands-on submission + attached media
   const [latestSub] = await db
@@ -355,6 +392,37 @@ export default async function StudentMissionPage({ params }: PageProps) {
               initialCompleted={videoCompleted}
               pausePoints={ppRows}
               initialAnsweredIds={answeredIds}
+            />
+          </section>
+        </ScrollStage>
+      ) : null}
+
+      {/* Step 2b: Interactive Mini-Activity (v2.2, optional) */}
+      {miniActivity && miniActivityView ? (
+        <ScrollStage>
+          <section id="step-activity" className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <h2 className="flex items-center gap-2.5 text-base font-black text-[#0F274A]">
+                <span className="rbx-btn-blue flex size-8 items-center justify-center rounded-full">
+                  <Puzzle aria-hidden className="size-4" />
+                </span>
+                {t("activityHeading")}
+              </h2>
+              {miniActivityPassed ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#E6FAF2] px-3 py-1 text-xs font-black text-[#007547]">
+                  <CheckCircle2 aria-hidden className="size-3.5" />
+                  {t("doneBadge")}
+                </span>
+              ) : null}
+            </div>
+            <MiniActivityPlayer
+              activityId={miniActivity.id}
+              kind={miniActivity.kind}
+              title={pick(locale, { en: miniActivity.titleEn, bn: miniActivity.titleBn })}
+              view={miniActivityView}
+              initialPassed={miniActivityPassed}
+              initialAttemptsCount={miniAttempt?.attemptsCount ?? 0}
+              locale={locale}
             />
           </section>
         </ScrollStage>

@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { requireRole } from "@/lib/dal";
+import { getOwnedAvatarItemIds } from "@/lib/economy-store";
 import { progressToNextLevel } from "@/lib/levels";
 import {
   avatarConfigSchema,
@@ -18,7 +19,8 @@ export type UpdateAvatarResult =
 
 /**
  * Updates a student's avatar config (docs/04, docs/08 §6.9, §8 M6).
- * Strictly validated against `AVATAR_CATALOG` and the student's current XP level.
+ * Strictly validated against `AVATAR_CATALOG`, the student's XP level,
+ * and owned items (purchased in Avatar Shop or gifted by a teacher).
  */
 export async function updateAvatar(input: AvatarConfig): Promise<UpdateAvatarResult> {
   const student = await requireRole("student");
@@ -26,7 +28,8 @@ export async function updateAvatar(input: AvatarConfig): Promise<UpdateAvatarRes
   if (!parsed.success) return { ok: false, error: "invalidInput" };
 
   const { level } = progressToNextLevel(student.xp);
-  const locked = findLockedAvatarItem(parsed.data, level);
+  const ownedIds = await getOwnedAvatarItemIds(student.id);
+  const locked = findLockedAvatarItem(parsed.data, level, ownedIds);
   if (locked) return { ok: false, error: "lockedItem" };
 
   try {

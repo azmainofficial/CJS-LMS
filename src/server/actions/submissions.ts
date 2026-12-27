@@ -7,6 +7,7 @@ import { getDb } from "@/db";
 import {
   badges,
   batches,
+  coinEvents,
   enrollments,
   missions,
   notifications,
@@ -21,8 +22,11 @@ import {
 } from "@/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { evaluateAndAwardMilestoneBadges } from "@/lib/badges";
+import { issueCourseCertificateIfEligible } from "@/lib/certificates";
 import { hasStudentMissionAccess, requireRole } from "@/lib/dal";
+import { getEconomySettings } from "@/lib/economy-store";
 import { MAX_PHOTOS_PER_SUBMISSION } from "@/lib/r2";
+import { syncTeamGoalsForBatch } from "@/lib/social-server";
 import { deleteStoredMediaObject } from "@/lib/supabase-storage";
 
 const MAX_VIDEOS_PER_SUBMISSION = 1;
@@ -229,6 +233,7 @@ export async function reviewSubmission(input: {
 
   try {
     let revalMissionId: string | null = null;
+    const revalBatchIds: string[] = [];
 
     const result = await getDb().transaction(async (tx): Promise<ReviewSubmissionResult> => {
       const [sub] = await tx
@@ -375,6 +380,32 @@ export async function reviewSubmission(input: {
         }
       }
 
+      // v2.1: Award learning-earned coins once per approved mission (rate from /admin/settings)
+      const economySettings = await getEconomySettings(tx);
+      if (economySettings.missionApprovedCoins > 0) {
+        const insertedCoins = await tx
+          .insert(coinEvents)
+          .values({
+            studentId: sub.studentId,
+            amount: economySettings.missionApprovedCoins,
+            reason: "mission_approved",
+            refId: mission.id,
+            awardedBy: actor.id,
+          })
+          .onConflictDoNothing()
+          .returning({ id: coinEvents.id });
+
+        if (insertedCoins.length > 0) {
+          await tx
+            .update(users)
+            .set({
+              coins: sql`${users.coins} + ${economySettings.missionApprovedCoins}`,
+              updatedAt: now,
+            })
+            .where(eq(users.id, sub.studentId));
+        }
+      }
+
       // Optional mission badge (idempotent)
       if (mission.badgeId) {
         const insertedBadge = await tx
@@ -414,6 +445,32 @@ export async function reviewSubmission(input: {
         courseId: mission.courseId,
         actorId: actor.id,
       });
+
+      // v2.2: issue a course certificate once every published mission is completed
+      // (idempotent; runs atomically inside the approval transaction).
+      await issueCourseCertificateIfEligible(tx, {
+        studentId: sub.studentId,
+        courseId: mission.courseId,
+        actorId: actor.id,
+      });
+
+      // v2.2: keep class team goals in sync for every active batch of this student
+      // in the approved mission's course (completed_at is set once, never cleared).
+      const activeGoalBatches = await tx
+        .select({ batchId: enrollments.batchId })
+        .from(enrollments)
+        .innerJoin(batches, eq(batches.id, enrollments.batchId))
+        .where(
+          and(
+            eq(enrollments.studentId, sub.studentId),
+            eq(batches.courseId, mission.courseId),
+            isNull(enrollments.removedAt),
+          ),
+        );
+      for (const row of activeGoalBatches) {
+        await syncTeamGoalsForBatch(tx, row.batchId, now);
+        revalBatchIds.push(row.batchId);
+      }
 
       // Unlock next published mission in this course (never downgrade an already available/completed one)
       let nextMissionUnlocked = false;
@@ -543,7 +600,12 @@ export async function reviewSubmission(input: {
       revalidatePath(`/teacher/submissions/${parsed.data.submissionId}`);
       revalidatePath("/student");
       revalidatePath("/student/notifications");
+      revalidatePath("/student/certificates");
+      revalidatePath("/student/community");
       if (revalMissionId) revalidatePath(`/student/missions/${revalMissionId}`);
+      for (const batchId of new Set(revalBatchIds)) {
+        revalidatePath(`/teacher/batches/${batchId}/goals`);
+      }
       return { ...result, deletedVideoCount };
     }
     return result;

@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { eq } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { MiniActivityEditor } from "@/components/teacher/mini-activity-editor";
 import { MissionEditor } from "@/components/teacher/mission-editor";
+import { getDb } from "@/db";
+import { miniActivities } from "@/db/schema";
 import type { AppLocale } from "@/i18n/config";
 import { requireTeacherCourse } from "@/lib/dal";
 import { pick } from "@/lib/i18n";
@@ -25,11 +29,23 @@ export default async function EditMissionPage({ params }: PageProps) {
   const data = await loadMissionEditorData(courseId, missionId);
   if (!data) notFound();
 
+  const [miniActivity] = await getDb()
+    .select({
+      id: miniActivities.id,
+      kind: miniActivities.kind,
+      titleEn: miniActivities.titleEn,
+      titleBn: miniActivities.titleBn,
+      payload: miniActivities.payload,
+    })
+    .from(miniActivities)
+    .where(eq(miniActivities.missionId, data.mission.id))
+    .limit(1);
+
   const locale = (await getLocale()) as AppLocale;
   const t = await getTranslations("MissionEditor");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <Link
         href={`/teacher/courses/${courseId}/missions`}
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
@@ -99,6 +115,9 @@ export default async function EditMissionPage({ params }: PageProps) {
           category: b.category,
         }))}
       />
+
+      {/* v2.2: interactive mini-activity for this mission (optional, one per mission) */}
+      <MiniActivityEditor missionId={data.mission.id} initialActivity={miniActivity ?? null} />
     </div>
   );
 }

@@ -75,6 +75,7 @@ export default async function StudentNotificationsPage() {
               bn: n.data.badgeTitleBn ?? "",
             });
             const xp = formatNumber(Number(n.data.xpAwarded ?? 0), locale);
+            const coinAmt = formatNumber(Number(n.data.amount ?? 0), locale);
 
             const message =
               n.type === "submission_approved"
@@ -83,7 +84,11 @@ export default async function StudentNotificationsPage() {
                   ? t("types.mission_unlocked", { title: missionTitle })
                   : n.type === "revision_requested"
                     ? t("types.revision_requested", { title: missionTitle })
-                    : t("types.badge_awarded", { title: badgeTitle });
+                    : n.type === "coins_awarded"
+                      ? t("types.coins_awarded", { amount: coinAmt })
+                      : n.type === "item_gifted"
+                        ? t("types.item_gifted")
+                        : t("types.badge_awarded", { title: badgeTitle });
 
             return (
               <li

@@ -9,6 +9,7 @@ import {
   primaryKey,
   uniqueIndex,
   index,
+  check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { userRole } from "./enums";
@@ -32,6 +33,7 @@ export const users = pgTable(
     role: userRole("role").notNull().default("student"),
     displayName: text("display_name").notNull().default(""),
     xp: integer("xp").notNull().default(0),
+    coins: integer("coins").notNull().default(0),
     avatar: jsonb("avatar")
       .$type<AvatarConfig>()
       .notNull()
@@ -46,6 +48,7 @@ export const users = pgTable(
   (t) => [
     uniqueIndex("users_email_uq").on(t.email),
     index("users_role_idx").on(t.role),
+    check("users_coins_nonneg_check", sql`${t.coins} >= 0`),
   ],
 );
 

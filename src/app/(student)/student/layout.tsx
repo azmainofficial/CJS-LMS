@@ -46,6 +46,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
         avatar={user.avatar}
         level={prog.level}
         xp={user.xp}
+        coins={user.coins}
         nextLevelXp={prog.next}
         xpProgressPercent={prog.percent}
         completedStars={completedRow?.count ?? 0}

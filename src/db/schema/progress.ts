@@ -203,6 +203,8 @@ export const xpEvents = pgTable(
     // D1: one XP award per reason+ref per student. Postgres allows multiple NULL refs.
     uniqueIndex("xp_events_once_uq").on(t.studentId, t.reason, t.refId),
     index("xp_events_student_idx").on(t.studentId, t.createdAt),
+    // v2.2: weekly per-batch leaderboard aggregation (docs/11).
+    index("xp_events_created_idx").on(t.createdAt),
     check("xp_events_amount_check", sql`${t.amount} > 0`),
   ],
 );

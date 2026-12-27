@@ -5,13 +5,16 @@ import { and, asc, eq, gte, isNull, max, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import {
+  coinEvents,
   quizAttempts,
   quizQuestions,
   quizzes,
   theoryVideos,
+  users,
   videoProgress,
 } from "@/db/schema";
 import { hasStudentMissionAccess, requireRole } from "@/lib/dal";
+import { getEconomySettings } from "@/lib/economy-store";
 import {
   buildQuizAttemptPayload,
   gradeQuizAttempt,
@@ -220,7 +223,38 @@ export async function submitQuizAttempt(input: {
       return { ok: false, error: "alreadySubmitted" };
     }
 
+    // v2.1: Idempotent bonus coins for passing a quiz on the very first try
+    if (graded.passed && attempt.attemptNumber === 1) {
+      await db.transaction(async (tx) => {
+        const economy = await getEconomySettings(tx);
+        if (economy.firstTryQuizCoins <= 0) return;
+
+        const inserted = await tx
+          .insert(coinEvents)
+          .values({
+            studentId: student.id,
+            amount: economy.firstTryQuizCoins,
+            reason: "first_try_quiz",
+            refId: quiz.id,
+          })
+          .onConflictDoNothing()
+          .returning({ id: coinEvents.id });
+
+        if (inserted.length > 0) {
+          await tx
+            .update(users)
+            .set({
+              coins: sql`${users.coins} + ${economy.firstTryQuizCoins}`,
+              updatedAt: new Date(),
+            })
+            .where(eq(users.id, student.id));
+        }
+      });
+    }
+
     revalidatePath(`/student/missions/${quiz.missionId}`);
+    revalidatePath("/student");
+    revalidatePath("/student/shop");
     return { ok: true, ...graded };
   } catch (error) {
     console.error("submitQuizAttempt failed:", error);

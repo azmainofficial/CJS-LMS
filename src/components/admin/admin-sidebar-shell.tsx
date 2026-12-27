@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   ShieldCheck,
+  SlidersHorizontal,
   UserPlus,
   Users,
   X,
@@ -96,13 +97,16 @@ export function AdminSidebarShell({
         ? t("sectionCourses")
         : pathname.startsWith("/admin/batches")
           ? t("sectionBatches")
-          : t("overview");
+          : pathname.startsWith("/admin/settings")
+            ? t("sectionSettings")
+            : t("overview");
 
   const isExactOverview = pathname === "/admin";
   const isAllowlist = pathname === "/admin/allowlist" || pathname.startsWith("/admin/allowlist/");
   const isUsers = pathname === "/admin/users" || pathname.startsWith("/admin/users/");
   const isCourses = pathname === "/admin/courses" || pathname.startsWith("/admin/courses/");
   const isBatches = pathname === "/admin/batches" || pathname.startsWith("/admin/batches/");
+  const isSettings = pathname === "/admin/settings" || pathname.startsWith("/admin/settings/");
 
   const closeDrawer = () => setDrawerOpen(false);
 
@@ -164,6 +168,22 @@ export function AdminSidebarShell({
             <span className="flex items-center gap-2.5">
               <LayoutDashboard aria-hidden className="size-4 shrink-0" />
               <span>{t("overview")}</span>
+            </span>
+          </Link>
+
+          <Link
+            href="/admin/settings"
+            onClick={closeDrawer}
+            aria-current={isSettings ? "page" : undefined}
+            className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+              isSettings
+                ? "bg-violet-600/10 text-violet-700"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <SlidersHorizontal aria-hidden className="size-4 shrink-0" />
+              <span>{t("settings")}</span>
             </span>
           </Link>
         </div>

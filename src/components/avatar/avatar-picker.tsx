@@ -68,6 +68,7 @@ interface AvatarPickerProps {
   initialAvatar: AvatarConfig;
   studentName?: string;
   level?: number;
+  ownedItemIds?: string[];
 }
 
 function isSameAvatar(a: AvatarConfig, b: AvatarConfig): boolean {
@@ -105,7 +106,11 @@ export function AvatarPicker({
   initialAvatar,
   studentName = "",
   level = 1,
+  ownedItemIds = [],
 }: AvatarPickerProps) {
+  const ownedSet = new Set(ownedItemIds);
+  const canUseItem = (itemId: string | null | undefined) =>
+    !itemId || isItemUnlocked(itemId, level) || ownedSet.has(itemId);
   const router = useRouter();
   const locale = useLocale() as AppLocale;
   const t = useTranslations("StudentAvatar");
@@ -126,7 +131,7 @@ export function AvatarPicker({
   const [isPending, startTransition] = useTransition();
 
   const hasChanges = !isSameAvatar(config, savedSnapshot);
-  const unlockedCount = ALL_CATALOG_ITEMS.filter((id) => isItemUnlocked(id, level)).length;
+  const unlockedCount = ALL_CATALOG_ITEMS.filter((id) => canUseItem(id)).length;
   const totalCount = ALL_CATALOG_ITEMS.length;
   const stageBackdrop = BACKDROP_PALETTE[config.backdrop] ?? BACKDROP_PALETTE.sky;
 
@@ -149,7 +154,7 @@ export function AvatarPicker({
   }
 
   function updateField<K extends keyof AvatarConfig>(key: K, value: AvatarConfig[K]) {
-    if (typeof value === "string" && !isItemUnlocked(value, level)) {
+    if (typeof value === "string" && !canUseItem(value)) {
       play("wrong");
       setLockNotice(
         t("lockedNotice", { level: formatNumber(getRequiredLevel(value), locale) }),
@@ -175,7 +180,7 @@ export function AvatarPicker({
 
   function handleRandomize() {
     const pickUnlocked = <T extends string | null>(arr: readonly T[]): T => {
-      const pool = arr.filter((item) => item === null || isItemUnlocked(item, level));
+      const pool = arr.filter((item) => canUseItem(item));
       return pool[Math.floor(Math.random() * pool.length)];
     };
 
@@ -573,7 +578,7 @@ export function AvatarPicker({
               <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-5">
                 {AVATAR_CATALOG.skins.map((skin) => {
                   const isEquipped = config.skin === skin;
-                  const unlocked = isItemUnlocked(skin, level);
+                  const unlocked = canUseItem(skin);
                   const reqLv = getRequiredLevel(skin);
 
                   return (
@@ -629,7 +634,7 @@ export function AvatarPicker({
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {AVATAR_CATALOG.faces.map((face) => {
                   const isEquipped = config.face === face;
-                  const unlocked = isItemUnlocked(face, level);
+                  const unlocked = canUseItem(face);
                   const reqLv = getRequiredLevel(face);
 
                   return (
@@ -691,7 +696,7 @@ export function AvatarPicker({
               <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-10">
                 {AVATAR_CATALOG.hairColors.map((color) => {
                   const isEquipped = config.hairColor === color;
-                  const unlocked = isItemUnlocked(color, level);
+                  const unlocked = canUseItem(color);
                   const reqLv = getRequiredLevel(color);
 
                   return (
@@ -789,7 +794,7 @@ export function AvatarPicker({
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
               {AVATAR_CATALOG.outfits.map((outfit) => {
                 const isEquipped = config.outfit === outfit;
-                const unlocked = isItemUnlocked(outfit, level);
+                const unlocked = canUseItem(outfit);
                 const reqLv = getRequiredLevel(outfit);
 
                 return (
@@ -855,7 +860,7 @@ export function AvatarPicker({
               {([null, ...AVATAR_CATALOG.accessories] as const).map((acc) => {
                 const isEquipped = config.accessory === acc;
                 const key = acc ?? "none";
-                const unlocked = isItemUnlocked(acc, level);
+                const unlocked = canUseItem(acc);
                 const reqLv = getRequiredLevel(acc);
 
                 return (
@@ -920,7 +925,7 @@ export function AvatarPicker({
               {([null, ...AVATAR_CATALOG.backGears] as const).map((gear) => {
                 const isEquipped = config.backGear === gear;
                 const key = gear ?? "none";
-                const unlocked = isItemUnlocked(gear, level);
+                const unlocked = canUseItem(gear);
                 const reqLv = getRequiredLevel(gear);
 
                 return (
@@ -979,7 +984,7 @@ export function AvatarPicker({
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {AVATAR_CATALOG.backdrops.map((bgKey) => {
                 const isEquipped = config.backdrop === bgKey;
-                const unlocked = isItemUnlocked(bgKey, level);
+                const unlocked = canUseItem(bgKey);
                 const reqLv = getRequiredLevel(bgKey);
                 const bgStyle = BACKDROP_PALETTE[bgKey];
 

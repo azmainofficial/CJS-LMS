@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, RotateCcw, Trash2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, RotateCcw, Sparkles, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
@@ -32,6 +32,27 @@ export function ReviewSubmissionForm({
   const [status, setStatus] = useState(initialStatus);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  const snippets = [
+    t("snippets.greatBuild"),
+    t("snippets.awesomeExplain"),
+    t("snippets.clearerPhoto"),
+    t("snippets.checkWiring"),
+  ];
+
+  // Keyboard shortcut: Ctrl+Enter approves quickly during review sessions
+  useEffect(() => {
+    if (status !== "submitted") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !isPending) {
+        e.preventDefault();
+        handleDecision("approve");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, isPending, marks, feedback, deleteVideoAfterApproval]);
 
   if (status !== "submitted") {
     return (
@@ -111,6 +132,21 @@ export function ReviewSubmissionForm({
 
         <label className="block space-y-1.5">
           <span className="text-xs font-semibold">{t("feedbackLabel")}</span>
+          <div className="flex flex-wrap gap-1.5 pb-1">
+            {snippets.map((snippet) => (
+              <button
+                key={snippet}
+                type="button"
+                onClick={() =>
+                  setFeedback((prev) => (prev.trim() ? `${prev.trim()} ${snippet}` : snippet))
+                }
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition hover:border-[#009B85] hover:bg-teal-50 hover:text-[#007A68]"
+              >
+                <Sparkles aria-hidden className="size-3 text-[#009B85]" />
+                {snippet}
+              </button>
+            ))}
+          </div>
           <textarea
             rows={3}
             maxLength={2000}

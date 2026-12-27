@@ -18,6 +18,7 @@ import {
 import type { AppLocale } from "@/i18n/config";
 import { requireRole } from "@/lib/dal";
 import { pick } from "@/lib/i18n";
+import { applyDueMissionSchedulesForStudent } from "@/lib/schedules";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("RoleHome");
@@ -26,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function StudentDashboardPage() {
   const user = await requireRole("student");
+  await applyDueMissionSchedulesForStudent(user.id);
   const locale = (await getLocale()) as AppLocale;
   const db = getDb();
 

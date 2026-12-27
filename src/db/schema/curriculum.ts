@@ -196,6 +196,26 @@ export const quizQuestions = pgTable(
   ],
 );
 
+export const missionSchedules = pgTable(
+  "mission_schedules",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    batchId: uuid("batch_id")
+      .notNull()
+      .references(() => batches.id, { onDelete: "cascade" }),
+    missionId: uuid("mission_id")
+      .notNull()
+      .references(() => missions.id, { onDelete: "cascade" }),
+    unlockAt: timestamp("unlock_at", { withTimezone: true }).notNull(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("mission_schedules_batch_mission_uq").on(t.batchId, t.missionId),
+    index("mission_schedules_unlock_at_idx").on(t.batchId, t.unlockAt),
+  ],
+);
+
 export type Course = typeof courses.$inferSelect;
 export type Batch = typeof batches.$inferSelect;
 export type Enrollment = typeof enrollments.$inferSelect;
@@ -205,3 +225,4 @@ export type TheoryVideo = typeof theoryVideos.$inferSelect;
 export type PausePoint = typeof pausePoints.$inferSelect;
 export type Quiz = typeof quizzes.$inferSelect;
 export type QuizQuestion = typeof quizQuestions.$inferSelect;
+export type MissionSchedule = typeof missionSchedules.$inferSelect;

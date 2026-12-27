@@ -44,12 +44,14 @@ export function normalizeAvatar(input?: Partial<AvatarConfig> | null): AvatarCon
 }
 
 /**
- * Checks that every selected item in `config` is unlocked at `studentLevel`.
+ * Checks that every selected item in `config` is unlocked at `studentLevel`
+ * or explicitly owned by the student (via Avatar Shop purchase or Teacher Gift).
  * Returns the first locked item ID and its required level, or `null` if all valid.
  */
 export function findLockedAvatarItem(
   config: AvatarConfig,
   studentLevel: number,
+  ownedItemIds?: ReadonlySet<string>,
 ): { itemId: string; requiredLevel: number } | null {
   const candidates: (string | null)[] = [
     config.skin,
@@ -62,7 +64,11 @@ export function findLockedAvatarItem(
     config.backdrop,
   ];
   for (const item of candidates) {
-    if (item && !isItemUnlocked(item, studentLevel)) {
+    if (
+      item &&
+      !isItemUnlocked(item, studentLevel) &&
+      !(ownedItemIds && ownedItemIds.has(item))
+    ) {
       return { itemId: item, requiredLevel: getRequiredLevel(item) };
     }
   }

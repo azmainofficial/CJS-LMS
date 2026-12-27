@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AvatarPicker } from "@/components/avatar/avatar-picker";
 import type { AppLocale } from "@/i18n/config";
 import { requireRole } from "@/lib/dal";
+import { getOwnedAvatarItemIds } from "@/lib/economy-store";
 import { formatNumber } from "@/lib/i18n";
 import { progressToNextLevel } from "@/lib/levels";
 import { normalizeAvatar } from "@/lib/validation/avatar";
@@ -22,6 +23,7 @@ export default async function StudentAvatarPage() {
     getTranslations("GameHud"),
   ]);
   const prog = progressToNextLevel(student.xp);
+  const ownedItemIds = Array.from(await getOwnedAvatarItemIds(student.id));
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pt-5 pb-28 lg:pb-10">
@@ -68,6 +70,7 @@ export default async function StudentAvatarPage() {
         initialAvatar={normalizeAvatar(student.avatar)}
         studentName={student.displayName || student.email.split("@")[0]}
         level={prog.level}
+        ownedItemIds={ownedItemIds}
       />
     </div>
   );
