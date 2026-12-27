@@ -23,6 +23,8 @@ export const RATE_LIMIT_RULES = {
   parentReportLookup: { limit: 60, windowSeconds: 60 },
   /** Public certificate verification lookups: max 30 per IP per minute. */
   certificateVerify: { limit: 30, windowSeconds: 60 },
+  /** Email + password sign-in attempts: max 10 per IP per 15 minutes. */
+  passwordSignIn: { limit: 10, windowSeconds: 15 * 60 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export type RateLimitRuleName = keyof typeof RATE_LIMIT_RULES;

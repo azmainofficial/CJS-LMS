@@ -21,8 +21,9 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_DJQ0Y_SzlVFvUJM6GCsmJw_xofPw
 SUPABASE_SECRET_KEY=sb_secret_[YOUR-SECRET-KEY]
 SUPABASE_STORAGE_BUCKET=student-submissions
 
-# 4. Real Google Admin Email + Cron Secret
-BOOTSTRAP_ADMIN_EMAIL=your-real-google-email@gmail.com
+# 4. Admin Beta Login (NO Google Cloud OAuth required!) + Cron Secret
+BOOTSTRAP_ADMIN_EMAIL=admin@creativejuniors.com
+BOOTSTRAP_ADMIN_PASSWORD=ChooseAStrongPassword123
 CRON_SECRET=[RUN: npm run gen:secret]
 ```
 

@@ -11,6 +11,7 @@ export const allowlistEntries = pgTable(
     email: text("email").notNull(), // stored lowercased
     role: userRole("role").notNull().default("student"),
     displayName: text("display_name"), // D2: child name on guardian email
+    passwordHash: text("password_hash"), // optional beta password set by Admin
     defaultBatchId: uuid("default_batch_id").references(() => batches.id, {
       onDelete: "set null",
     }),

@@ -6,6 +6,7 @@ import { AVATAR_CATALOG } from "../src/db/seed-data/avatar-catalog";
 import { BADGE_SEED } from "../src/db/seed-data/badges";
 import * as schema from "../src/db/schema";
 import { allowlistEntries, badges, users } from "../src/db/schema";
+import { hashPassword } from "../src/lib/auth/password";
 import { normalizeEmail } from "../src/lib/email";
 
 config({ path: [".env.local", ".env"], quiet: true });
@@ -64,10 +65,20 @@ async function main() {
       )
       .limit(1);
 
+    const adminPasswordRaw = process.env.BOOTSTRAP_ADMIN_PASSWORD?.trim();
+    const adminPasswordHash =
+      adminPasswordRaw && adminPasswordRaw.length >= 6
+        ? hashPassword(adminPasswordRaw)
+        : undefined;
+
     if (existing) {
       await db
         .update(allowlistEntries)
-        .set({ role: "admin", email: adminEmail })
+        .set({
+          role: "admin",
+          email: adminEmail,
+          ...(adminPasswordHash ? { passwordHash: adminPasswordHash } : {}),
+        })
         .where(eq(allowlistEntries.id, existing.id));
       console.log(`Bootstrap admin already present (${existing.status}): ${adminEmail}`);
     } else {
@@ -75,6 +86,7 @@ async function main() {
         email: adminEmail,
         role: "admin",
         status: "invited",
+        passwordHash: adminPasswordHash ?? null,
       });
       console.log(`Allowlisted admin: ${adminEmail}`);
     }
@@ -82,7 +94,12 @@ async function main() {
     // If the admin already has a user row (e.g. re-seeding after revocation), keep it active/admin.
     await db
       .update(users)
-      .set({ role: "admin", isActive: true, updatedAt: new Date() })
+      .set({
+        role: "admin",
+        isActive: true,
+        ...(adminPasswordHash ? { passwordHash: adminPasswordHash } : {}),
+        updatedAt: new Date(),
+      })
       .where(sql`lower(${users.email}) = ${adminEmail}`);
 
     // In local dev mode, also seed demo teacher + student allowlist rows so all 3 roles work immediately.

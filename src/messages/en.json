@@ -15,7 +15,12 @@
     "title": "Learn STEM like it's an adventure.",
     "subtitle": "Story missions, quick quizzes, hands-on robot builds, and XP — guided by your robot buddy, in English and Bengali.",
     "cardHeading": "Sign in",
-    "cardSubtitle": "Use the Google account that was added to your Creative Juniors batch.",
+    "cardSubtitle": "Sign in with the email and password provided by your teacher or admin.",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "student@creativejuniors.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordButton": "Sign in",
     "googleButton": "Continue with Google",
     "allowlistNote": "Accounts are created by your teacher or admin. Public sign-up is not available.",
     "pilotCoursesHeading": "Pilot courses",
@@ -47,7 +52,9 @@
       "student": "Student"
     },
     "errors": {
-      "accessDenied": "This Google account is not on the approved list. Ask your teacher or admin to add it.",
+      "accessDenied": "This account is not on the approved list. Ask your teacher or admin to add it.",
+      "invalidCredentials": "Incorrect email or password. Please check with your teacher or admin.",
+      "rateLimited": "Too many sign-in attempts. Please wait a few minutes and try again.",
       "generic": "We couldn't sign you in. Please try again."
     }
   },
@@ -217,6 +224,9 @@
     "roleLabel": "Role",
     "displayNameLabel": "Display name (optional)",
     "displayNamePlaceholder": "For a younger student using a guardian's email",
+    "passwordLabel": "Password (min 6 chars, for beta email sign-in)",
+    "passwordPlaceholder": "Set a starter password to share with the student or teacher",
+    "passwordHint": "Stored securely using scrypt hashing. Share this password directly with the user.",
     "defaultBatchLabel": "Default batch (students, optional)",
     "noBatchOption": "No default batch",
     "defaultBatchHint": "If set, the student is enrolled in this batch on first sign-in and gets the first published mission.",

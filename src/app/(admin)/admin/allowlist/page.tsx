@@ -164,6 +164,23 @@ export default async function AdminAllowlistPage() {
               />
             </Field>
             <Field
+              label={t("passwordLabel")}
+              htmlFor="invite-password"
+              hint={t("passwordHint")}
+              className="sm:col-span-2"
+            >
+              <input
+                id="invite-password"
+                name="password"
+                type="text"
+                minLength={6}
+                maxLength={128}
+                autoComplete="new-password"
+                placeholder={t("passwordPlaceholder")}
+                className={inputClass}
+              />
+            </Field>
+            <Field
               label={t("defaultBatchLabel")}
               htmlFor="invite-default-batch"
               hint={t("defaultBatchHint")}

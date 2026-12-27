@@ -32,6 +32,7 @@ export const users = pgTable(
     // --- Platform columns ---
     role: userRole("role").notNull().default("student"),
     displayName: text("display_name").notNull().default(""),
+    passwordHash: text("password_hash"),
     xp: integer("xp").notNull().default(0),
     coins: integer("coins").notNull().default(0),
     avatar: jsonb("avatar")

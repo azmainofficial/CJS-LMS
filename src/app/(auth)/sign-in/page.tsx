@@ -4,7 +4,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, CheckCircle2, Gamepad2, Sparkles } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { signInLocalDevAction, signInWithGoogleAction } from "@/actions/auth";
+import {
+  signInLocalDevAction,
+  signInWithGoogleAction,
+  signInWithPasswordAction,
+} from "@/actions/auth";
 import { Bibo3DScene } from "@/components/game/bibo-3d-scene";
 import { BiboCompanion } from "@/components/game/bibo-companion";
 import { LivingWorldBg } from "@/components/game/living-world-bg";
@@ -60,6 +64,11 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   const params = await searchParams;
   const errorCode = Array.isArray(params.error) ? params.error[0] : params.error;
   const t = await getTranslations("SignIn");
+  const googleConfigured = Boolean(
+    process.env.AUTH_GOOGLE_ID?.trim() &&
+      process.env.AUTH_GOOGLE_SECRET?.trim() &&
+      !process.env.AUTH_GOOGLE_ID.includes("local-dev-placeholder"),
+  );
 
   const features: {
     preset: SpriteStackPreset;
@@ -167,19 +176,62 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
                   >
                     {errorCode === "AccessDenied"
                       ? t("errors.accessDenied")
-                      : t("errors.generic")}
+                      : errorCode === "InvalidCredentials"
+                        ? t("errors.invalidCredentials")
+                        : errorCode === "RateLimited"
+                          ? t("errors.rateLimited")
+                          : t("errors.generic")}
                   </p>
                 ) : null}
 
-                <form action={signInWithGoogleAction} className="mt-5">
+                {/* Closed-Allowlist Email + Password Sign-In (works without Google Cloud) */}
+                <form action={signInWithPasswordAction} className="mt-5 space-y-3">
+                  <label className="block space-y-1">
+                    <span className="text-xs font-extrabold text-[#1B1F3B]">
+                      {t("emailLabel")}
+                    </span>
+                    <input
+                      type="email"
+                      name="email"
+                      required
+                      autoComplete="email"
+                      placeholder={t("emailPlaceholder")}
+                      className="h-11 w-full rounded-2xl border-2 border-[#DCE7F7] bg-white px-3.5 text-sm font-medium text-[#1B1F3B] outline-none transition focus:border-[#009B85]"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-extrabold text-[#1B1F3B]">
+                      {t("passwordLabel")}
+                    </span>
+                    <input
+                      type="password"
+                      name="password"
+                      required
+                      minLength={6}
+                      autoComplete="current-password"
+                      placeholder={t("passwordPlaceholder")}
+                      className="h-11 w-full rounded-2xl border-2 border-[#DCE7F7] bg-white px-3.5 text-sm font-medium text-[#1B1F3B] outline-none transition focus:border-[#009B85]"
+                    />
+                  </label>
                   <button
                     type="submit"
                     className="game-btn-3d game-btn-emerald h-12 w-full text-sm"
                   >
-                    <GoogleMark />
-                    {t("googleButton")}
+                    {t("passwordButton")}
                   </button>
                 </form>
+
+                {googleConfigured ? (
+                  <form action={signInWithGoogleAction} className="mt-3">
+                    <button
+                      type="submit"
+                      className="game-btn-3d game-btn-primary h-11 w-full text-xs"
+                    >
+                      <GoogleMark />
+                      {t("googleButton")}
+                    </button>
+                  </form>
+                ) : null}
 
                 {isLocalDevAuthEnabled() ? (
                   <div className="mt-5 rounded-2xl border-2 border-dashed border-[#7C2A90]/35 bg-[#FAF5FF] p-4">

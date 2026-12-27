@@ -1,29 +1,148 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { and, ne, sql } from "drizzle-orm";
 import { signIn, signOut } from "@/auth";
 import { getDb } from "@/db";
 import { allowlistEntries, sessions, users } from "@/db/schema";
 import { isLocalDevAuthEnabled } from "@/lib/auth/local-dev";
+import { verifyPassword } from "@/lib/auth/password";
 import { normalizeEmail } from "@/lib/email";
+import { clientIpFromHeaders } from "@/lib/parent-report";
+import { RATE_LIMIT_RULES, buildRateLimitKey, consumeRateLimit } from "@/lib/rate-limit";
+
+function getSessionCookieConfig(): { name: string; secure: boolean } {
+  const isHttps =
+    process.env.NODE_ENV === "production" ||
+    (process.env.AUTH_URL ?? "").startsWith("https://");
+  return {
+    name: isHttps ? "__Secure-authjs.session-token" : "authjs.session-token",
+    secure: isHttps,
+  };
+}
 
 /**
  * Starts the Google OAuth flow. Non-allowlisted accounts are rejected in the
  * `signIn` callback and land back on /sign-in?error=AccessDenied.
- * After success the root page redirects to the user's role home.
  */
 export async function signInWithGoogleAction(): Promise<void> {
   await signIn("google", { redirectTo: "/" });
 }
 
 /**
- * Local development sign-in (NO Google OAuth required).
- * Hard-disabled outside `NODE_ENV === "development"` + `LOCAL_DEV_AUTH=true`.
- * Runs the exact same allowlist & active-user checks and creates a real
- * Auth.js database session so the full DAL / activation / RBAC flow is exercised.
+ * Closed-allowlist Email + Password sign-in (works on Vercel without Google Cloud OAuth).
+ * - Rate-limited per IP (10 attempts / 15 min)
+ * - Strictly gated by Admin allowlist (no public self-signup)
+ * - Constant-time scrypt password verification
+ * - Issues a real Auth.js database session cookie (`__Secure-authjs.session-token` on HTTPS)
+ */
+export async function signInWithPasswordAction(formData: FormData): Promise<void> {
+  const rawEmail = formData.get("email");
+  const rawPassword = formData.get("password");
+  const email = normalizeEmail(typeof rawEmail === "string" ? rawEmail : "");
+  const password = typeof rawPassword === "string" ? rawPassword : "";
+
+  if (!email || !password) {
+    redirect("/sign-in?error=InvalidCredentials");
+  }
+
+  const db = getDb();
+  const headerStore = await headers();
+  const clientIp = clientIpFromHeaders((name) => headerStore.get(name));
+  const rate = await consumeRateLimit(
+    db,
+    buildRateLimitKey("pwd-login", clientIp),
+    RATE_LIMIT_RULES.passwordSignIn,
+  );
+  if (!rate.allowed) {
+    redirect("/sign-in?error=RateLimited");
+  }
+
+  const [entry] = await db
+    .select({
+      id: allowlistEntries.id,
+      displayName: allowlistEntries.displayName,
+      passwordHash: allowlistEntries.passwordHash,
+    })
+    .from(allowlistEntries)
+    .where(
+      and(
+        sql`lower(${allowlistEntries.email}) = ${email}`,
+        ne(allowlistEntries.status, "revoked"),
+      ),
+    )
+    .limit(1);
+
+  if (!entry) {
+    redirect("/sign-in?error=AccessDenied");
+  }
+
+  let [user] = await db
+    .select({
+      id: users.id,
+      isActive: users.isActive,
+      passwordHash: users.passwordHash,
+    })
+    .from(users)
+    .where(sql`lower(${users.email}) = ${email}`)
+    .limit(1);
+
+  if (user && !user.isActive) {
+    redirect("/sign-in?error=AccessDenied");
+  }
+
+  const storedHash = user?.passwordHash ?? entry.passwordHash;
+  if (!verifyPassword(password, storedHash)) {
+    redirect("/sign-in?error=InvalidCredentials");
+  }
+
+  if (!user) {
+    const [created] = await db
+      .insert(users)
+      .values({
+        email,
+        name: entry.displayName ?? email.split("@")[0],
+        passwordHash: entry.passwordHash,
+        emailVerified: new Date(),
+      })
+      .returning({
+        id: users.id,
+        isActive: users.isActive,
+        passwordHash: users.passwordHash,
+      });
+    user = created;
+  }
+
+  if (!user) {
+    redirect("/sign-in?error=Generic");
+  }
+
+  const sessionToken = randomBytes(32).toString("hex");
+  const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
+  await db.insert(sessions).values({
+    sessionToken,
+    userId: user.id,
+    expires,
+  });
+
+  const cookieCfg = getSessionCookieConfig();
+  const cookieStore = await cookies();
+  cookieStore.set(cookieCfg.name, sessionToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: cookieCfg.secure,
+    path: "/",
+    expires,
+  });
+
+  redirect("/");
+}
+
+/**
+ * Local development quick-switch sign-in (hard-disabled in production).
  */
 export async function signInLocalDevAction(formData: FormData): Promise<void> {
   if (!isLocalDevAuthEnabled()) {
@@ -38,7 +157,6 @@ export async function signInLocalDevAction(formData: FormData): Promise<void> {
 
   const db = getDb();
 
-  // Exact same allowlist gate as Google OAuth signIn callback.
   const [entry] = await db
     .select({ id: allowlistEntries.id, displayName: allowlistEntries.displayName })
     .from(allowlistEntries)

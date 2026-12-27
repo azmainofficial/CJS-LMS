@@ -36,6 +36,13 @@
       "when": 1798383725998,
       "tag": "0004_v2_2_parents_social_certificates",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798391591903,
+      "tag": "0005_password_auth",
+      "breakpoints": true
     }
   ]
 }

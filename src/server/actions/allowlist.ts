@@ -7,6 +7,7 @@ import { allowlistEntries, batches, sessions, users } from "@/db/schema";
 import { actionError, actionSuccess, type ActionState } from "@/lib/admin/action-state";
 import { formString } from "@/lib/admin/form";
 import { writeAudit } from "@/lib/audit";
+import { hashPassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { requireRole } from "@/lib/dal";
 import { isUniqueViolation } from "@/lib/db-errors";
 import {
@@ -54,6 +55,15 @@ export async function inviteEmail(
   if (!parsed.success) return actionError("invalidInput");
   const input = parsed.data;
 
+  const rawPassword = formString(formData, "password").trim();
+  if (
+    rawPassword &&
+    (rawPassword.length < MIN_PASSWORD_LENGTH || rawPassword.length > MAX_PASSWORD_LENGTH)
+  ) {
+    return actionError("invalidInput");
+  }
+  const passwordHash = rawPassword ? hashPassword(rawPassword) : null;
+
   try {
     const result = await getDb().transaction(async (tx): Promise<ActionState> => {
       // Duplicate check against active (non-revoked) rows only — a revoked
@@ -86,6 +96,7 @@ export async function inviteEmail(
           email: input.email,
           role: input.role,
           displayName: input.displayName,
+          passwordHash,
           defaultBatchId,
           status: "invited",
           invitedBy: actor.id,
