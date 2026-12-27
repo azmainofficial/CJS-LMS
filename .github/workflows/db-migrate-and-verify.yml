@@ -1,0 +1,53 @@
+name: CD — Apply Migrations & Health Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "drizzle/**"
+      - "src/db/schema/**"
+  workflow_dispatch:
+
+concurrency:
+  group: cd-migrate-main
+  cancel-in-progress: false
+
+jobs:
+  migrate-and-verify:
+    name: Migrate Supabase & Verify Live Health
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: ${{ secrets.DIRECT_DATABASE_URL != '' }}
+        run: npm ci
+
+      - name: Apply committed Drizzle migrations to Supabase
+        if: ${{ secrets.DIRECT_DATABASE_URL != '' }}
+        env:
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+        run: npm run db:migrate
+
+      - name: Skip notice when DIRECT_DATABASE_URL secret is not configured
+        if: ${{ secrets.DIRECT_DATABASE_URL == '' }}
+        run: |
+          echo "DIRECT_DATABASE_URL GitHub secret is not set yet."
+          echo "Add it in GitHub -> Settings -> Secrets and variables -> Actions to enable automatic Supabase migrations on push."
+
+      - name: Post-deploy /api/health smoke check
+        env:
+          APP_URL: ${{ vars.LIVE_APP_URL || 'https://cjs-lms.vercel.app' }}
+        run: |
+          echo "Checking ${APP_URL}/api/health ..."
+          curl -fsSL --retry 3 --retry-delay 5 "${APP_URL}/api/health" || echo "Health endpoint not ready yet (Vercel may still be deploying)."

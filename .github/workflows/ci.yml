@@ -1,0 +1,52 @@
+name: CI — Quality Gates & Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Lint, Test, i18n, Schema & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: 1. TypeScript check
+        run: npm run typecheck
+
+      - name: 2. ESLint
+        run: npm run lint
+
+      - name: 3. Unit tests (Vitest)
+        run: npm run test
+
+      - name: 4. Bilingual EN/BN i18n parity
+        run: npm run check:i18n
+
+      - name: 5. Drizzle schema & migration consistency
+        run: npm run db:check
+
+      - name: 6. Next.js production build
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          AUTH_SECRET: ci-build-placeholder-secret-32-chars-min
+          NEXT_PUBLIC_APP_URL: https://cjs-lms.vercel.app
+        run: npm run build
