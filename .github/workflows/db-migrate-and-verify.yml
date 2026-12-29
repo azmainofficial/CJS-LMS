@@ -1,11 +1,8 @@
 name: CD — Apply Migrations & Health Check
 
+# Manual only: migrations are never applied automatically on push.
+# Trigger from GitHub -> Actions -> "CD — Apply Migrations & Health Check" -> Run workflow.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "drizzle/**"
-      - "src/db/schema/**"
   workflow_dispatch:
 
 concurrency:
@@ -17,33 +14,37 @@ jobs:
     name: Migrate Supabase & Verify Live Health
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # Secrets cannot be referenced directly in step-level `if:` expressions;
+      # expose them through job-level env and guard on that instead.
+      DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js 22
+        if: ${{ env.DIRECT_DATABASE_URL != '' }}
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
-        if: ${{ secrets.DIRECT_DATABASE_URL != '' }}
+        if: ${{ env.DIRECT_DATABASE_URL != '' }}
         run: npm ci
 
       - name: Apply committed Drizzle migrations to Supabase
-        if: ${{ secrets.DIRECT_DATABASE_URL != '' }}
+        if: ${{ env.DIRECT_DATABASE_URL != '' }}
         env:
-          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
           DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
         run: npm run db:migrate
 
       - name: Skip notice when DIRECT_DATABASE_URL secret is not configured
-        if: ${{ secrets.DIRECT_DATABASE_URL == '' }}
+        if: ${{ env.DIRECT_DATABASE_URL == '' }}
         run: |
-          echo "DIRECT_DATABASE_URL GitHub secret is not set yet."
-          echo "Add it in GitHub -> Settings -> Secrets and variables -> Actions to enable automatic Supabase migrations on push."
+          echo "::notice::DIRECT_DATABASE_URL GitHub secret is not set yet. Skipping migrations."
+          echo "Add it in GitHub -> Settings -> Secrets and variables -> Actions to enable manual Supabase migrations."
 
       - name: Post-deploy /api/health smoke check
         env:

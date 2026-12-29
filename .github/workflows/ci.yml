@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -29,7 +30,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: 1. TypeScript check
+      - name: 1. Generate Next.js route types & TypeScript check
+        # `npm run typecheck` runs `next typegen` first so generated route types
+        # (e.g. LayoutProps / PageProps) exist before `tsc --noEmit`.
         run: npm run typecheck
 
       - name: 2. ESLint

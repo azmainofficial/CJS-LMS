@@ -11,16 +11,20 @@ jobs:
     name: pg_dump Backup (30-Day Retention)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # Secrets cannot be referenced directly in step-level `if:` expressions;
+      # expose them through job-level env and guard on that instead.
+      DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
 
     steps:
       - name: Skip if DIRECT_DATABASE_URL secret is not configured
-        if: ${{ secrets.DIRECT_DATABASE_URL == '' }}
+        if: ${{ env.DIRECT_DATABASE_URL == '' }}
         run: |
-          echo "Set DIRECT_DATABASE_URL in GitHub Actions Secrets to enable nightly Supabase backups."
-          exit 0
+          echo "::notice::DIRECT_DATABASE_URL GitHub secret is not set yet. Skipping nightly Supabase backup."
+          echo "Set DIRECT_DATABASE_URL in GitHub -> Settings -> Secrets and variables -> Actions to enable nightly backups."
 
       - name: Install PostgreSQL 17 client
-        if: ${{ secrets.DIRECT_DATABASE_URL != '' }}
+        if: ${{ env.DIRECT_DATABASE_URL != '' }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-common
@@ -28,9 +32,7 @@ jobs:
           sudo apt-get install -y -qq postgresql-client-17
 
       - name: Dump Supabase database
-        if: ${{ secrets.DIRECT_DATABASE_URL != '' }}
-        env:
-          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+        if: ${{ env.DIRECT_DATABASE_URL != '' }}
         run: |
           mkdir -p backups
           STAMP=$(date -u +"%Y%m%d-%H%M%S")
@@ -43,7 +45,7 @@ jobs:
           ls -lh backups/
 
       - name: Upload private 30-day backup artifact
-        if: ${{ secrets.DIRECT_DATABASE_URL != '' }}
+        if: ${{ env.DIRECT_DATABASE_URL != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: supabase-backup-${{ github.run_id }}
