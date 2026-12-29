@@ -190,6 +190,9 @@ export type DeleteTeamGoalResult =
 
 /** Teacher/Admin deletes a batch team goal. */
 export async function deleteTeamGoal(goalId: string): Promise<DeleteTeamGoalResult> {
+  // Require a staff role before validating input or probing whether any goal UUID exists.
+  await requireRole("teacher", "admin");
+
   if (!isUuid(goalId)) return { ok: false, error: "invalidInput" };
 
   const db = getDb();

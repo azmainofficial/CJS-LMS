@@ -142,7 +142,16 @@ describe("buildWhatsAppShareUrl", () => {
 });
 
 describe("clientIpFromHeaders", () => {
-  it("uses the first x-forwarded-for value", () => {
+  it("prefers x-vercel-forwarded-for over spoofable x-forwarded-for", () => {
+    const headers = new Map<string, string>([
+      ["x-vercel-forwarded-for", " 198.51.100.42 , 10.0.0.2"],
+      ["x-forwarded-for", "203.0.113.7, 10.0.0.1"],
+      ["x-real-ip", "198.51.100.9"],
+    ]);
+    expect(clientIpFromHeaders((name) => headers.get(name) ?? null)).toBe("198.51.100.42");
+  });
+
+  it("uses the first x-forwarded-for value when x-vercel-forwarded-for is absent", () => {
     const headers = new Map<string, string>([
       ["x-forwarded-for", " 203.0.113.7 , 10.0.0.1"],
       ["x-real-ip", "198.51.100.9"],

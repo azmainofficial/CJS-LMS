@@ -57,7 +57,7 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
   const courseById = new Map(courseRows.map((c) => [c.id, c]));
   const batchIds = batchRows.map((b) => b.id);
 
-  const [studentCounts, missionCounts, pendingRows] = await Promise.all([
+  const [studentCounts, missionCounts, pendingCountRows] = await Promise.all([
     batchIds.length > 0
       ? db
           .select({
@@ -78,7 +78,7 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
       .groupBy(missions.courseId),
     batchIds.length > 0
       ? db
-          .selectDistinctOn([submissions.id], { id: submissions.id })
+          .select({ count: sql<number>`count(distinct ${submissions.id})::int` })
           .from(submissions)
           .innerJoin(missions, eq(submissions.missionId, missions.id))
           .innerJoin(enrollments, eq(enrollments.studentId, submissions.studentId))
@@ -91,18 +91,19 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
               isNull(enrollments.removedAt),
             ),
           )
-      : Promise.resolve([]),
+      : Promise.resolve([{ count: 0 }]),
   ]);
 
   const studentCountByBatch = new Map(studentCounts.map((r) => [r.batchId, r.count]));
   const missionCountByCourse = new Map(missionCounts.map((r) => [r.courseId, r]));
+  const pendingReviewCount = pendingCountRows[0]?.count ?? 0;
 
   return (
     <TeacherSidebarShell
       teacherName={user.displayName || user.email.split("@")[0]}
       teacherEmail={user.email}
       isAdmin={user.role === "admin"}
-      pendingReviewCount={pendingRows.length}
+      pendingReviewCount={pendingReviewCount}
       batches={batchRows.map((b) => {
         const course = courseById.get(b.courseId);
         return {

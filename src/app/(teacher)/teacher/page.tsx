@@ -155,7 +155,7 @@ export default async function TeacherHomePage() {
         {visibleCourses[0] ? (
           <Link
             href={`/teacher/courses/${visibleCourses[0].id}/missions/new`}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#009B85] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#008270]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#009B85] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#008270] sm:hidden"
           >
             <Plus aria-hidden className="size-4" />
             {t("newMission")}
@@ -163,13 +163,13 @@ export default async function TeacherHomePage() {
         ) : null}
       </header>
 
-      {/* 4 Executive KPI Metric Cards */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between">
+      {/* 4 Executive KPI Metric Cards (compact 2x2 on mobile so Review Queue sits near the fold) */}
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-500">{t("kpiPending")}</span>
             <span
-              className={`flex size-9 items-center justify-center rounded-xl ${
+              className={`flex size-8 shrink-0 items-center justify-center rounded-xl sm:size-9 ${
                 pendingReviews.length > 0
                   ? "bg-amber-50 text-amber-600"
                   : "bg-emerald-50 text-emerald-600"
@@ -178,43 +178,43 @@ export default async function TeacherHomePage() {
               <ClipboardCheck aria-hidden className="size-4" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-slate-900">
+          <p className="mt-2.5 text-2xl font-bold text-slate-900 sm:mt-3">
             {formatNumber(pendingReviews.length, locale)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-500">{t("kpiStudents")}</span>
-            <span className="flex size-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 sm:size-9">
               <GraduationCap aria-hidden className="size-4" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-slate-900">
+          <p className="mt-2.5 text-2xl font-bold text-slate-900 sm:mt-3">
             {formatNumber(uniqueStudents.size, locale)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-500">{t("kpiBatches")}</span>
-            <span className="flex size-9 items-center justify-center rounded-xl bg-teal-50 text-[#009B85]">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#009B85] sm:size-9">
               <Users aria-hidden className="size-4" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-slate-900">
+          <p className="mt-2.5 text-2xl font-bold text-slate-900 sm:mt-3">
             {formatNumber(batchRows.length, locale)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-500">{t("kpiPublished")}</span>
-            <span className="flex size-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600 sm:size-9">
               <Layers aria-hidden className="size-4" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-slate-900">
+          <p className="mt-2.5 text-2xl font-bold text-slate-900 sm:mt-3">
             {formatNumber(totalPublishedMissions, locale)}
             <span className="text-sm font-medium text-slate-400">
               {" "}
@@ -329,7 +329,10 @@ export default async function TeacherHomePage() {
                         ) : null}
                       </div>
                       <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700">
-                        {t("studentsCount", { count: formatNumber(count, locale) })}
+                        {t("studentsCount", {
+                          count,
+                          countFormatted: formatNumber(count, locale),
+                        })}
                       </span>
                     </div>
 

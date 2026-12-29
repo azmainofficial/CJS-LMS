@@ -1024,8 +1024,8 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
         }
         const rawX = (projVec.x * 0.5 + 0.5) * w + 18;
         const rawY = (-projVec.y * 0.5 + 0.5) * h - 14;
-        const clampedX = Math.max(145, Math.min(w - 145, rawX));
-        const clampedY = Math.max(120, Math.min(h - 175, rawY));
+        const clampedX = Math.max(155, Math.min(w - 155, rawX));
+        const clampedY = Math.max(210, Math.min(h - 190, rawY));
         el.style.opacity = "1";
         el.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) translate(-50%, -100%)`;
       };
@@ -1180,12 +1180,12 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
           aria-label={tMap("controls3dHint")}
         />
 
-        {/* Premium Ribbon-Header 3D Island Floating Callout Widget with Centered SVG Caret */}
+        {/* Premium Ribbon-Header 3D Island Floating Callout Widget (md+ only; mobile uses bottom dock to avoid HUD overlap & duplicate Play CTAs) */}
         {selectedStop ? (
           <div
             ref={calloutRef}
             style={{ opacity: 0, willChange: "transform" }}
-            className="pointer-events-auto absolute top-0 left-0 z-20 flex flex-col items-center transition-opacity duration-200"
+            className="pointer-events-auto absolute top-0 left-0 z-20 hidden flex-col items-center transition-opacity duration-200 md:flex"
           >
             <div className="rbx-callout w-[264px] overflow-hidden rounded-3xl text-left text-[#0F274A] sm:w-[286px]">
               {/* High-Contrast Solid-Gradient Top Ribbon Header */}

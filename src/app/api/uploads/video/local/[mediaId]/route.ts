@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { submissionMedia } from "@/db/schema";
 import { getSessionUser } from "@/lib/dal";
 import { writeLocalMedia } from "@/lib/local-media";
+import { validateUploadedVideoProbe } from "@/lib/media-validation";
 import {
   MAX_COMPRESSED_VIDEO_BYTES,
   isSupabaseStorageConfigured,
@@ -18,6 +19,7 @@ type RouteContext = {
 /**
  * PUT /api/uploads/video/local/[mediaId]
  * Local-mode fallback video receiver when Supabase Storage is not configured.
+ * Enforces size cap and real video container magic bytes before storing.
  */
 export async function PUT(request: Request, context: RouteContext) {
   if (isSupabaseStorageConfigured()) {
@@ -53,8 +55,16 @@ export async function PUT(request: Request, context: RouteContext) {
   }
 
   const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.byteLength <= 0 || bytes.byteLength > MAX_COMPRESSED_VIDEO_BYTES) {
-    return NextResponse.json({ error: "videoTooLarge" }, { status: 400 });
+  const verified = validateUploadedVideoProbe({
+    exists: true,
+    sizeBytes: bytes.byteLength,
+    maxBytes: MAX_COMPRESSED_VIDEO_BYTES,
+    declaredMime: media.mimeType,
+    headerBytes: bytes.subarray(0, 64),
+  });
+
+  if (!verified.ok) {
+    return NextResponse.json({ error: verified.error }, { status: 400 });
   }
 
   const key = mediaObjectKey(user.id, media.id, media.mimeType);

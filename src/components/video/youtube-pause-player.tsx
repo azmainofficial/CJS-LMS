@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, PlayCircle, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -110,12 +110,29 @@ export function YouTubePausePlayer({
 
   const hostRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const firstOptionRef = useRef<HTMLButtonElement | null>(null);
+  const checkpointTitleId = useId();
   const answeredRef = useRef<Set<string>>(new Set(initialAnsweredIds));
   const maxWatchedRef = useRef<number>(initialMaxWatched);
   const activePauseRef = useRef<StudentPausePoint | null>(null);
   const completedRef = useRef<boolean>(initialCompleted);
   const routerRef = useRef(router);
   const playRef = useRef(play);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (activePause) {
+      if (!dialog.open && typeof dialog.showModal === "function") {
+        dialog.showModal();
+      }
+      firstOptionRef.current?.focus();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [activePause]);
 
   useEffect(() => {
     answeredRef.current = new Set(answeredIds);
@@ -354,107 +371,119 @@ export function YouTubePausePlayer({
     <div className="space-y-4">
       <div className="relative aspect-video overflow-hidden rounded-3xl border-[3px] border-white/90 bg-[#0B1728] shadow-[0_14px_34px_-12px_rgba(10,62,128,0.28)]">
         <div ref={hostRef} className="size-full" />
+      </div>
 
-        {/* Frosted Liquid-Glass Pause-Point Checkpoint Overlay */}
+      {/* Top-Layer Native Modal Pause-Point Checkpoint (never clipped by aspect-video on mobile) */}
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={checkpointTitleId}
+        onCancel={(e) => {
+          e.preventDefault();
+          setActivePause(null);
+          setSoftLockNotice(false);
+          setChosenIndex(null);
+          setPauseFeedback(null);
+        }}
+        className="m-auto w-[min(calc(100vw-1.5rem),28rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl bg-transparent p-0 backdrop:bg-[#0B2240]/65 backdrop:backdrop-blur-md"
+      >
         {activePause ? (
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="absolute inset-0 z-20 flex items-center justify-center bg-[#0B2240]/60 p-4 backdrop-blur-md"
-          >
-            <div className="rbx-callout w-full max-w-md overflow-hidden rounded-3xl">
-              <div className="rbx-callout-header-active flex items-center justify-between gap-2 px-4 py-2.5 text-[11px] font-black tracking-wide text-white uppercase">
-                <span>
-                  🤖 {t("checkpointAt", { time: formatDurationSeconds(activePause.timestampSeconds) })}
-                </span>
-                <Sparkles aria-hidden className="size-3.5 text-[#FFE552]" />
-              </div>
+          <div className="rbx-callout w-full overflow-hidden rounded-3xl">
+            <div className="rbx-callout-header-active flex items-center justify-between gap-2 px-4 py-2.5 text-[11px] font-black tracking-wide text-white uppercase">
+              <span>
+                🤖 {t("checkpointAt", { time: formatDurationSeconds(activePause.timestampSeconds) })}
+              </span>
+              <Sparkles aria-hidden className="size-3.5 text-[#FFE552]" />
+            </div>
 
-              <div className="space-y-3 p-5">
-                {softLockNotice ? (
-                  <p className="flex items-center gap-1.5 rounded-2xl border border-[#FFE082] bg-[#FFF8DB] px-3 py-2 text-xs font-extrabold text-[#B45309]">
-                    <AlertCircle aria-hidden className="size-4 shrink-0 text-[#F59E0B]" />
-                    {t("softLockMessage")}
-                  </p>
-                ) : null}
+            <div className="space-y-3 p-4 sm:p-5">
+              {softLockNotice ? (
+                <p className="flex items-center gap-1.5 rounded-2xl border border-[#FFE082] bg-[#FFF8DB] px-3 py-2 text-xs font-extrabold text-[#B45309]">
+                  <AlertCircle aria-hidden className="size-4 shrink-0 text-[#F59E0B]" />
+                  {t("softLockMessage")}
+                </p>
+              ) : null}
 
-                <h3 className="text-sm font-black leading-snug text-[#0F274A]">
-                  {pick(locale, { en: activePause.promptEn, bn: activePause.promptBn })}
-                </h3>
+              <h3
+                id={checkpointTitleId}
+                className="text-sm font-black leading-snug text-[#0F274A] sm:text-base"
+              >
+                {pick(locale, { en: activePause.promptEn, bn: activePause.promptBn })}
+              </h3>
 
-                <div className="space-y-2">
-                  {activePause.options.map((opt, idx) => {
-                    const isPicked = chosenIndex === idx;
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        disabled={pauseFeedback?.correct}
-                        onClick={() => {
-                          play("pop");
-                          setChosenIndex(idx);
-                          if (pauseFeedback && !pauseFeedback.correct) setPauseFeedback(null);
-                        }}
-                        className={`flex w-full items-center gap-2.5 rounded-2xl border-2 px-3 py-2.5 text-left text-xs font-extrabold transition ${
+              <div className="space-y-2">
+                {activePause.options.map((opt, idx) => {
+                  const isPicked = chosenIndex === idx;
+                  return (
+                    <button
+                      key={idx}
+                      ref={idx === 0 ? firstOptionRef : undefined}
+                      type="button"
+                      disabled={pauseFeedback?.correct}
+                      onClick={() => {
+                        play("pop");
+                        setChosenIndex(idx);
+                        if (pauseFeedback && !pauseFeedback.correct) setPauseFeedback(null);
+                      }}
+                      className={`flex min-h-11 w-full items-center gap-2.5 rounded-2xl border-2 px-3 py-2.5 text-left text-xs font-extrabold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A2FF] ${
+                        isPicked
+                          ? "border-[#00A2FF] bg-[#E8F6FF] text-[#0062B0] shadow-xs"
+                          : "border-white/90 bg-white/85 text-[#0F274A] hover:border-[#7DD3FC]"
+                      }`}
+                    >
+                      <span
+                        className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${
                           isPicked
-                            ? "border-[#00A2FF] bg-[#E8F6FF] text-[#0062B0] shadow-xs"
-                            : "border-white/90 bg-white/85 text-[#0F274A] hover:border-[#7DD3FC]"
+                            ? "bg-[#00A2FF] text-white"
+                            : "bg-[#E6F2FE] text-[#0077CC]"
                         }`}
                       >
-                        <span
-                          className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${
-                            isPicked
-                              ? "bg-[#00A2FF] text-white"
-                              : "bg-[#E6F2FE] text-[#0077CC]"
-                          }`}
-                        >
-                          {OPTION_LETTERS[idx] ?? idx + 1}
-                        </span>
-                        <span>{pick(locale, opt)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                        {OPTION_LETTERS[idx] ?? idx + 1}
+                      </span>
+                      <span>{pick(locale, opt)}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-                {pauseFeedback ? (
-                  <p
-                    className={
-                      pauseFeedback.correct
-                        ? "rounded-2xl border border-[#86F7C7] bg-[#E6FAF2] px-3 py-2 text-xs font-black text-[#007547]"
-                        : "rounded-2xl border border-[#FFADC3] bg-[#FFF0F4] px-3 py-2 text-xs font-black text-[#C21242]"
-                    }
+              {pauseFeedback ? (
+                <p
+                  role="status"
+                  className={
+                    pauseFeedback.correct
+                      ? "rounded-2xl border border-[#86F7C7] bg-[#E6FAF2] px-3 py-2 text-xs font-black text-[#007547]"
+                      : "rounded-2xl border border-[#FFADC3] bg-[#FFF0F4] px-3 py-2 text-xs font-black text-[#C21242]"
+                  }
+                >
+                  {pauseFeedback.correct
+                    ? pauseFeedback.explanation || t("correctAnswer")
+                    : t("tryAgainAnswer")}
+                </p>
+              ) : null}
+
+              <div className="flex justify-end gap-2 pt-1">
+                {pauseFeedback?.correct ? (
+                  <button
+                    type="button"
+                    onClick={handleContinueVideo}
+                    className="rbx-btn-play min-h-11 rounded-full px-5 py-2 text-xs font-black uppercase"
                   >
-                    {pauseFeedback.correct
-                      ? pauseFeedback.explanation || t("correctAnswer")
-                      : t("tryAgainAnswer")}
-                  </p>
-                ) : null}
-
-                <div className="flex justify-end gap-2 pt-1">
-                  {pauseFeedback?.correct ? (
-                    <button
-                      type="button"
-                      onClick={handleContinueVideo}
-                      className="rbx-btn-play rounded-full px-5 py-2 text-xs font-black uppercase"
-                    >
-                      {t("continueVideo")}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={chosenIndex === null || isPending}
-                      onClick={handleAnswerPause}
-                      className="rbx-btn-blue rounded-full px-5 py-2 text-xs font-black uppercase disabled:opacity-50"
-                    >
-                      {t("checkAnswer")}
-                    </button>
-                  )}
-                </div>
+                    {t("continueVideo")}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={chosenIndex === null || isPending}
+                    onClick={handleAnswerPause}
+                    className="rbx-btn-blue min-h-11 rounded-full px-5 py-2 text-xs font-black uppercase disabled:opacity-50"
+                  >
+                    {t("checkAnswer")}
+                  </button>
+                )}
               </div>
             </div>
           </div>
         ) : null}
-      </div>
+      </dialog>
 
       {/* Frosted Glass Video Progress Bar & Checkpoint Counter */}
       <div className="rbx-track space-y-2 rounded-2xl px-4 py-3 text-xs">

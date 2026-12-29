@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  ADMIN_MAX_PASSWORD_LENGTH,
   batchAssignTeacherSchema,
   batchCreateSchema,
   batchRenameSchema,
   courseSchema,
   displayNameSchema,
   inviteSchema,
+  resetPasswordSchema,
   updateAllowlistSchema,
 } from "./admin";
 
@@ -116,5 +118,28 @@ describe("batch & enrollment schemas", () => {
     expect(batchCreateSchema.safeParse({ courseId: UUID_A, name: "Batch", teacherId: "nope" }).success).toBe(false);
     expect(batchRenameSchema.safeParse({ batchId: UUID_A, name: "" }).success).toBe(false);
     expect(batchAssignTeacherSchema.parse({ batchId: UUID_A, teacherId: "" }).teacherId).toBeNull();
+  });
+});
+
+describe("resetPasswordSchema", () => {
+  it("accepts a valid userId and trimmed starter password", () => {
+    const parsed = resetPasswordSchema.parse({
+      userId: UUID_A,
+      password: "  StarterPass99!  ",
+    });
+    expect(parsed.userId).toBe(UUID_A);
+    expect(parsed.password).toBe("StarterPass99!");
+  });
+
+  it("rejects invalid userId, short/whitespace-only passwords, and overly long passwords", () => {
+    expect(resetPasswordSchema.safeParse({ userId: "not-a-uuid", password: "ValidPassword1!" }).success).toBe(false);
+    expect(resetPasswordSchema.safeParse({ userId: UUID_A, password: "short" }).success).toBe(false);
+    expect(resetPasswordSchema.safeParse({ userId: UUID_A, password: "       " }).success).toBe(false);
+    expect(
+      resetPasswordSchema.safeParse({
+        userId: UUID_A,
+        password: "x".repeat(ADMIN_MAX_PASSWORD_LENGTH + 1),
+      }).success,
+    ).toBe(false);
   });
 });

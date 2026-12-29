@@ -38,6 +38,7 @@ export const missionStep2Schema = z.object({
 
 export const pausePointInputSchema = z
   .object({
+    id: z.uuid().optional(),
     timestampSeconds: z.coerce.number().int().min(0).max(7199),
     promptEn: requiredText(500),
     promptBn: requiredText(500),
@@ -78,6 +79,7 @@ export const missionStep3Schema = z
 
 export const quizQuestionInputSchema = z
   .object({
+    id: z.uuid().optional(),
     promptEn: requiredText(500),
     promptBn: requiredText(500),
     options: z.array(bilingualOptionSchema).min(2).max(4),

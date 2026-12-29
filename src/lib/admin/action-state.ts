@@ -32,6 +32,7 @@ export const ACTION_SUCCESS_CODES = [
   "reminderReady",
   "userUpdated",
   "roleUpdated",
+  "passwordReset",
   "deactivated",
   "reactivated",
   "courseCreated",

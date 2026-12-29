@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,7 +32,7 @@ import type {
   WorldDioramaStop,
 } from "@/components/game/world-diorama-3d";
 import type { AppLocale } from "@/i18n/config";
-import { formatNumber } from "@/lib/i18n";
+import { formatDate, formatNumber } from "@/lib/i18n";
 import type { AvatarConfig } from "@/lib/validation/avatar";
 
 const WorldDiorama3D = dynamic(
@@ -61,6 +61,13 @@ export interface ClientEarnedBadge {
   id: string;
   title: string;
   description: string;
+  awardedAt?: string | null;
+}
+
+export interface ClientUpcomingBadge {
+  id: string;
+  title: string;
+  description: string;
 }
 
 interface StudentWorldClientProps {
@@ -69,6 +76,7 @@ interface StudentWorldClientProps {
   initialCourseId?: string;
   showBackToHome?: boolean;
   badges: ClientEarnedBadge[];
+  upcomingBadges?: ClientUpcomingBadge[];
 }
 
 const TIP_KEYS = ["tip1", "tip2", "tip3", "tip4"] as const;
@@ -86,6 +94,7 @@ export function StudentWorldClient({
   initialCourseId,
   showBackToHome = false,
   badges,
+  upcomingBadges = [],
 }: StudentWorldClientProps) {
   const router = useRouter();
   const locale = useLocale() as AppLocale;
@@ -96,6 +105,21 @@ export function StudentWorldClient({
   const reducedMotion = useReducedMotion();
 
   const dioramaRef = useRef<WorldDioramaHandle | null>(null);
+  const badgeDialogRef = useRef<HTMLDialogElement | null>(null);
+  const badgeDialogTitleId = useId();
+  const [badgesOpen, setBadgesOpen] = useState(false);
+
+  useEffect(() => {
+    const dialog = badgeDialogRef.current;
+    if (!dialog) return;
+    if (badgesOpen) {
+      if (!dialog.open && typeof dialog.showModal === "function") {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [badgesOpen]);
 
   const [activeCourseId, setActiveCourseId] = useState<string>(
     initialCourseId ?? regions[0]?.courseId ?? "",
@@ -445,14 +469,14 @@ export function StudentWorldClient({
             : "fixed right-0 bottom-20 left-0 lg:bottom-4"
         }`}
       >
-        {/* BOTTOM-LEFT WIDGET: Frosted Glass Trophy Celebration Pill */}
+        {/* BOTTOM-LEFT WIDGET: Frosted Glass Badge Showcase Trigger Pill */}
         <button
           type="button"
           onClick={() => {
-            play("fanfare");
-            setConfettiTrigger((c) => c + 1);
+            play("pop");
+            setBadgesOpen(true);
           }}
-          title={t("clickBadgeHint")}
+          aria-haspopup="dialog"
           className="rbx-panel pointer-events-auto hidden items-center gap-2.5 rounded-full py-2 pr-4 pl-2 text-left transition hover:-translate-y-0.5 active:translate-y-0.5 lg:inline-flex"
         >
           <span className="rbx-btn-gold flex size-10 shrink-0 items-center justify-center rounded-full">
@@ -464,16 +488,16 @@ export function StudentWorldClient({
             </p>
             <p className="flex items-center gap-1 text-[10px] font-extrabold text-[#B45309]">
               <Star aria-hidden className="size-3 fill-[#FFC400] text-[#F59E0B]" />
-              {t("clickBadgeHint")}
+              {t("openBadgesHint")}
             </p>
           </div>
         </button>
 
-        {/* BOTTOM-CENTER WIDGET: Frosted Glass Circular Stage Selector + Mega Green PLAY Pill */}
+        {/* BOTTOM-CENTER WIDGET: Frosted Glass Circular Stage Selector + Single Contextual PLAY Pill */}
         {activeStops.length > 0 ? (
-          <div className="rbx-panel pointer-events-auto mx-auto flex max-w-full flex-wrap items-center justify-center gap-3 rounded-full py-1.5 pr-2.5 pl-2">
+          <div className="rbx-panel pointer-events-auto mx-auto flex max-w-[calc(100vw-1.5rem)] flex-col items-center justify-center gap-2 rounded-3xl p-2 sm:max-w-full sm:flex-row sm:gap-3 sm:rounded-full sm:py-1.5 sm:pr-2.5 sm:pl-2">
             {/* Circular Glossy Stage Pills (padded so glow & selection ring never clip or scroll) */}
-            <div className="no-scrollbar flex max-w-[260px] items-center gap-2.5 overflow-x-auto px-2 py-1.5 sm:max-w-[360px]">
+            <div className="no-scrollbar flex max-w-full items-center gap-2 overflow-x-auto px-2 py-1 sm:max-w-[360px] sm:gap-2.5 sm:py-1.5">
               {activeStops.map((stop) => {
                 const isSelected = selectedStop?.id === stop.id;
                 const isCompleted = stop.status === "completed";
@@ -510,10 +534,14 @@ export function StudentWorldClient({
               })}
             </div>
 
-            {/* Selected Stage Preview + Juicy Glossy PLAY Pill */}
+            {/* Selected Stage Preview + Single PLAY CTA (hidden on md+ in 3D mode where floating island callout owns PLAY) */}
             {selectedStop ? (
-              <div className="flex items-center gap-3 border-l border-white/80 pl-3">
-                <div className="hidden max-w-[185px] text-left sm:block">
+              <div
+                className={`flex w-full items-center justify-between gap-2.5 border-t border-white/80 pt-2 sm:w-auto sm:justify-start sm:gap-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3 ${
+                  viewMode === "3d" ? "md:hidden" : ""
+                }`}
+              >
+                <div className="min-w-0 max-w-[185px] text-left">
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7D6]/90 px-2 py-0.5 text-[10px] font-black text-[#B45309]">
                     <Sparkles aria-hidden className="size-3 text-[#F59E0B]" />+
                     {formatNumber(selectedStop.xpReward, locale)} XP
@@ -524,7 +552,7 @@ export function StudentWorldClient({
                 </div>
 
                 {selectedStop.status === "locked" ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/60 px-4 py-2.5 text-xs font-black text-[#64748B]">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/80 bg-white/60 px-4 py-2.5 text-xs font-black text-[#64748B]">
                     <Lock aria-hidden className="size-3.5 text-[#F59E0B]" />
                     {tMap("status.locked")}
                   </span>
@@ -532,7 +560,7 @@ export function StudentWorldClient({
                   <button
                     type="button"
                     onClick={() => handleLaunchMission(selectedStop)}
-                    className="rbx-btn-play inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-black tracking-wide uppercase sm:text-sm"
+                    className="rbx-btn-play inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs font-black tracking-wide uppercase sm:px-5 sm:text-sm"
                   >
                     <Play aria-hidden className="size-4 fill-current" />
                     {t("playMission")}
@@ -600,6 +628,137 @@ export function StudentWorldClient({
           </motion.button>
         </div>
       </div>
+      {/* =====================================================================
+          NATIVE TOP-LAYER BADGE SHOWCASE DIALOG
+         ===================================================================== */}
+      <dialog
+        ref={badgeDialogRef}
+        aria-labelledby={badgeDialogTitleId}
+        onClose={() => setBadgesOpen(false)}
+        onClick={(e) => {
+          const dialog = badgeDialogRef.current;
+          if (!dialog || e.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const outside =
+            e.clientX < rect.left ||
+            e.clientX > rect.right ||
+            e.clientY < rect.top ||
+            e.clientY > rect.bottom;
+          if (outside) setBadgesOpen(false);
+        }}
+        className="m-auto w-[min(calc(100vw-1.5rem),34rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl bg-transparent p-0 backdrop:bg-[#0B2240]/60 backdrop:backdrop-blur-md"
+      >
+        <div className="rbx-callout overflow-hidden rounded-3xl text-[#0F274A]">
+          <div className="rbx-callout-header-active flex items-center justify-between gap-3 px-5 py-3.5 text-white">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-9 items-center justify-center rounded-2xl bg-white/20">
+                <Award aria-hidden className="size-5 text-[#FFE552]" />
+              </span>
+              <div>
+                <h2 id={badgeDialogTitleId} className="text-base font-black leading-tight">
+                  {t("badgesHeading", { count: formatNumber(badges.length, locale) })}
+                </h2>
+                <p className="text-[11px] font-semibold text-white/90">
+                  {t("badgesShowcaseSubtitle")}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                play("click");
+                setBadgesOpen(false);
+              }}
+              aria-label={t("closeBadgesDialog")}
+              className="flex size-11 items-center justify-center rounded-full text-white/90 transition hover:bg-white/20 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <X aria-hidden className="size-5" />
+            </button>
+          </div>
+
+          <div className="space-y-5 p-5">
+            {badges.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-white/75 p-5 text-center">
+                <Award aria-hidden className="mx-auto size-9 text-[#F59E0B]" />
+                <p className="mt-2 text-xs font-bold text-[#47648A]">{t("noBadgesYet")}</p>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-black tracking-wider text-[#007547] uppercase">
+                    {t("earnedBadgesSection")}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      play("fanfare");
+                      setConfettiTrigger((c) => c + 1);
+                    }}
+                    className="rbx-btn-gold inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-black"
+                  >
+                    <Sparkles aria-hidden className="size-3.5" />
+                    {t("celebrateBadgesButton")}
+                  </button>
+                </div>
+
+                <ul className="space-y-2">
+                  {badges.map((badge) => (
+                    <li
+                      key={badge.id}
+                      className="flex items-start justify-between gap-3 rounded-2xl border border-[#86F7C7] bg-[#E6FAF2]/80 p-3.5"
+                    >
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="rbx-btn-gold mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl">
+                          <Star aria-hidden className="size-4 fill-[#4A2500] text-[#4A2500]" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-black text-[#0F274A]">{badge.title}</p>
+                          <p className="mt-0.5 text-xs font-semibold leading-relaxed text-[#3B5980]">
+                            {badge.description}
+                          </p>
+                          {badge.awardedAt ? (
+                            <p className="mt-1 text-[11px] font-bold text-[#007547]">
+                              {t("badgeEarnedOn", {
+                                date: formatDate(new Date(badge.awardedAt), locale),
+                              })}
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {upcomingBadges.length > 0 ? (
+              <div className="space-y-2.5">
+                <p className="text-[11px] font-black tracking-wider text-[#47648A] uppercase">
+                  {t("upcomingBadgesSection")}
+                </p>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {upcomingBadges.map((badge) => (
+                    <li
+                      key={badge.id}
+                      className="flex items-start gap-2.5 rounded-2xl border border-white/90 bg-white/75 p-3 opacity-85"
+                    >
+                      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#E2E8F0] text-[#64748B]">
+                        <Lock aria-hidden className="size-3.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-black text-[#0F274A]">{badge.title}</p>
+                        <p className="mt-0.5 text-[11px] font-semibold leading-snug text-[#47648A]">
+                          {badge.description}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

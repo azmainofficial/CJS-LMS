@@ -10,6 +10,7 @@ import {
   enrollments,
   notifications,
   studentBadges,
+  users,
 } from "@/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { requireRole } from "@/lib/dal";
@@ -39,6 +40,13 @@ export async function awardBadge(input: {
 
   try {
     const result = await getDb().transaction(async (tx): Promise<AwardBadgeResult> => {
+      const [targetStudent] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.id, parsed.data.studentId), eq(users.role, "student")))
+        .limit(1);
+      if (!targetStudent) return { ok: false, error: "forbidden" };
+
       if (actor.role === "teacher") {
         const [sharedBatch] = await tx
           .select({ id: batches.id })

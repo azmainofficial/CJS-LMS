@@ -7,9 +7,11 @@ import { allowlistEntries, sessions, users } from "@/db/schema";
 import { actionError, actionSuccess, type ActionState } from "@/lib/admin/action-state";
 import { formString } from "@/lib/admin/form";
 import { writeAudit } from "@/lib/audit";
+import { hashPassword } from "@/lib/auth/password";
 import { requireRole } from "@/lib/dal";
 import {
   displayNameSchema,
+  resetPasswordSchema,
   roleUpdateSchema,
   userIdSchema,
 } from "@/lib/validation/admin";
@@ -237,6 +239,74 @@ export async function reactivateUser(
     return result;
   } catch (error) {
     console.error("reactivateUser failed:", error);
+    return actionError("unknown");
+  }
+}
+
+/**
+ * Admin-only starter password reset:
+ * - Validates password length policy via Zod
+ * - Hashes with constant-time `scrypt`
+ * - Syncs active allowlist entry hash (if present)
+ * - Immediately revokes every active DB session for the target user
+ * - Records an audit entry without ever logging the plaintext password or hash
+ */
+export async function resetUserPassword(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const actor = await requireRole("admin");
+  const parsed = resetPasswordSchema.safeParse({
+    userId: formString(formData, "userId"),
+    password: formString(formData, "password"),
+  });
+  if (!parsed.success) return actionError("invalidInput");
+  const input = parsed.data;
+
+  try {
+    const newHash = hashPassword(input.password);
+    const result = await getDb().transaction(async (tx): Promise<ActionState> => {
+      const [target] = await tx
+        .select({ id: users.id, email: users.email, role: users.role })
+        .from(users)
+        .where(eq(users.id, input.userId))
+        .limit(1);
+      if (!target) return actionError("userNotFound");
+
+      const now = new Date();
+      await tx
+        .update(users)
+        .set({ passwordHash: newHash, updatedAt: now })
+        .where(eq(users.id, target.id));
+
+      await tx
+        .update(allowlistEntries)
+        .set({ passwordHash: newHash })
+        .where(
+          and(
+            sql`lower(${allowlistEntries.email}) = lower(${target.email})`,
+            sql`${allowlistEntries.status} <> 'revoked'`,
+          ),
+        );
+
+      // Immediately revoke every active DB session for the target user.
+      await tx.delete(sessions).where(eq(sessions.userId, target.id));
+
+      await writeAudit(tx, {
+        actorId: actor.id,
+        action: "user.reset_password",
+        entityType: "user",
+        entityId: target.id,
+        metadata: { email: target.email, role: target.role, sessionsRevoked: true },
+      });
+
+      return actionSuccess("passwordReset");
+    });
+
+    if (result.status === "success") revalidateUsers();
+    return result;
+  } catch (error) {
+    console.error("resetUserPassword failed:", error);
     return actionError("unknown");
   }
 }

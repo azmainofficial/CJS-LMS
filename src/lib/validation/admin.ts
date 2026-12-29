@@ -58,6 +58,18 @@ export const roleUpdateSchema = z.object({
   role: userRoleSchema,
 });
 
+export const ADMIN_MIN_PASSWORD_LENGTH = 6;
+export const ADMIN_MAX_PASSWORD_LENGTH = 128;
+
+export const resetPasswordSchema = z.object({
+  userId: z.uuid(),
+  password: z
+    .string()
+    .trim()
+    .min(ADMIN_MIN_PASSWORD_LENGTH)
+    .max(ADMIN_MAX_PASSWORD_LENGTH),
+});
+
 export const courseSchema = z.object({
   titleEn: requiredText(120),
   titleBn: requiredText(120),

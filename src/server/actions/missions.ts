@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { asc, eq, max } from "drizzle-orm";
+import { and, asc, eq, inArray, max } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   badges,
@@ -14,6 +14,7 @@ import {
 } from "@/db/schema";
 import { writeAudit } from "@/lib/audit";
 import { requireRole, requireTeacherCourse } from "@/lib/dal";
+import { planItemSync } from "@/lib/mission-diff";
 import { seedMissionStateForPublishedMission } from "@/lib/missions";
 import { isUuid } from "@/lib/uuid";
 import {
@@ -119,7 +120,7 @@ export async function saveMissionStep(
   missionId: string,
   step: MissionStepKey,
   payload: unknown,
-): Promise<MissionActionResult<{ savedAt: string }>> {
+): Promise<MissionActionResult<{ savedAt: string; itemIds?: string[] }>> {
   await requireRole("teacher", "admin");
   if (!isUuid(missionId)) return { ok: false, error: "missionNotFound" };
 
@@ -133,6 +134,7 @@ export async function saveMissionStep(
 
   const actor = await requireTeacherCourse(mission.courseId);
   const now = new Date();
+  let savedItemIds: string[] | undefined;
 
   try {
     if (step === "story") {
@@ -220,23 +222,82 @@ export async function saveMissionStep(
 
         if (!video) throw new Error("Failed to upsert theory_videos");
 
-        await tx.delete(pausePoints).where(eq(pausePoints.videoId, video.id));
+        const existingRows = await tx
+          .select({ id: pausePoints.id })
+          .from(pausePoints)
+          .where(eq(pausePoints.videoId, video.id));
 
-        if (sortedPausePoints.length > 0) {
-          await tx.insert(pausePoints).values(
-            sortedPausePoints.map((pp, index) => ({
-              videoId: video.id,
-              position: index,
-              timestampSeconds: pp.timestampSeconds,
-              promptEn: pp.promptEn,
-              promptBn: pp.promptBn,
-              options: pp.options,
-              correctIndex: pp.correctIndex,
-              explanationEn: pp.explanationEn || null,
-              explanationBn: pp.explanationBn || null,
-            })),
-          );
+        const plan = planItemSync(
+          existingRows.map((row) => row.id),
+          sortedPausePoints,
+        );
+
+        // Delete only explicitly removed pause points so retained IDs keep their
+        // `pause_point_answers` progress intact.
+        if (plan.toDeleteIds.length > 0) {
+          await tx
+            .delete(pausePoints)
+            .where(
+              and(
+                eq(pausePoints.videoId, video.id),
+                inArray(pausePoints.id, plan.toDeleteIds),
+              ),
+            );
         }
+
+        // Phase 1: park retained rows at non-conflicting temporary positions to avoid
+        // UNIQUE(video_id, position) violations during reorders or earlier inserts.
+        for (let i = 0; i < plan.toUpdate.length; i += 1) {
+          const entry = plan.toUpdate[i];
+          await tx
+            .update(pausePoints)
+            .set({ position: 1000 + i })
+            .where(and(eq(pausePoints.id, entry.id), eq(pausePoints.videoId, video.id)));
+        }
+
+        // Phase 2: write final positions & fields for retained rows in place.
+        const idByPosition = new Map<number, string>();
+        for (const entry of plan.toUpdate) {
+          await tx
+            .update(pausePoints)
+            .set({
+              position: entry.position,
+              timestampSeconds: entry.item.timestampSeconds,
+              promptEn: entry.item.promptEn,
+              promptBn: entry.item.promptBn,
+              options: entry.item.options,
+              correctIndex: entry.item.correctIndex,
+              explanationEn: entry.item.explanationEn || null,
+              explanationBn: entry.item.explanationBn || null,
+            })
+            .where(and(eq(pausePoints.id, entry.id), eq(pausePoints.videoId, video.id)));
+          idByPosition.set(entry.position, entry.id);
+        }
+
+        // Phase 3: insert only newly added pause points.
+        if (plan.toInsert.length > 0) {
+          const inserted = await tx
+            .insert(pausePoints)
+            .values(
+              plan.toInsert.map((entry) => ({
+                videoId: video.id,
+                position: entry.position,
+                timestampSeconds: entry.item.timestampSeconds,
+                promptEn: entry.item.promptEn,
+                promptBn: entry.item.promptBn,
+                options: entry.item.options,
+                correctIndex: entry.item.correctIndex,
+                explanationEn: entry.item.explanationEn || null,
+                explanationBn: entry.item.explanationBn || null,
+              })),
+            )
+            .returning({ id: pausePoints.id, position: pausePoints.position });
+          for (const row of inserted) {
+            idByPosition.set(row.position, row.id);
+          }
+        }
+
+        savedItemIds = sortedPausePoints.map((_, idx) => idByPosition.get(idx) ?? "");
 
         await tx
           .update(missions)
@@ -274,22 +335,76 @@ export async function saveMissionStep(
 
         if (!quiz) throw new Error("Failed to upsert quizzes");
 
-        await tx.delete(quizQuestions).where(eq(quizQuestions.quizId, quiz.id));
+        const existingRows = await tx
+          .select({ id: quizQuestions.id })
+          .from(quizQuestions)
+          .where(eq(quizQuestions.quizId, quiz.id));
 
-        if (parsed.data.questions.length > 0) {
-          await tx.insert(quizQuestions).values(
-            parsed.data.questions.map((q, index) => ({
-              quizId: quiz.id,
-              position: index,
-              promptEn: q.promptEn,
-              promptBn: q.promptBn,
-              options: q.options,
-              correctIndex: q.correctIndex,
-              hintEn: q.hintEn,
-              hintBn: q.hintBn,
-            })),
-          );
+        const plan = planItemSync(
+          existingRows.map((row) => row.id),
+          parsed.data.questions,
+        );
+
+        // Delete only explicitly removed questions so in-progress quiz attempts keep
+        // valid references to retained question UUIDs.
+        if (plan.toDeleteIds.length > 0) {
+          await tx
+            .delete(quizQuestions)
+            .where(
+              and(
+                eq(quizQuestions.quizId, quiz.id),
+                inArray(quizQuestions.id, plan.toDeleteIds),
+              ),
+            );
         }
+
+        for (let i = 0; i < plan.toUpdate.length; i += 1) {
+          const entry = plan.toUpdate[i];
+          await tx
+            .update(quizQuestions)
+            .set({ position: 1000 + i })
+            .where(and(eq(quizQuestions.id, entry.id), eq(quizQuestions.quizId, quiz.id)));
+        }
+
+        const idByPosition = new Map<number, string>();
+        for (const entry of plan.toUpdate) {
+          await tx
+            .update(quizQuestions)
+            .set({
+              position: entry.position,
+              promptEn: entry.item.promptEn,
+              promptBn: entry.item.promptBn,
+              options: entry.item.options,
+              correctIndex: entry.item.correctIndex,
+              hintEn: entry.item.hintEn,
+              hintBn: entry.item.hintBn,
+            })
+            .where(and(eq(quizQuestions.id, entry.id), eq(quizQuestions.quizId, quiz.id)));
+          idByPosition.set(entry.position, entry.id);
+        }
+
+        if (plan.toInsert.length > 0) {
+          const inserted = await tx
+            .insert(quizQuestions)
+            .values(
+              plan.toInsert.map((entry) => ({
+                quizId: quiz.id,
+                position: entry.position,
+                promptEn: entry.item.promptEn,
+                promptBn: entry.item.promptBn,
+                options: entry.item.options,
+                correctIndex: entry.item.correctIndex,
+                hintEn: entry.item.hintEn,
+                hintBn: entry.item.hintBn,
+              })),
+            )
+            .returning({ id: quizQuestions.id, position: quizQuestions.position });
+          for (const row of inserted) {
+            idByPosition.set(row.position, row.id);
+          }
+        }
+
+        savedItemIds = parsed.data.questions.map((_, idx) => idByPosition.get(idx) ?? "");
 
         await tx
           .update(missions)
@@ -323,7 +438,13 @@ export async function saveMissionStep(
     }
 
     revalidateMissionPaths(mission.courseId, mission.id);
-    return { ok: true, data: { savedAt: now.toISOString() } };
+    return {
+      ok: true,
+      data: {
+        savedAt: now.toISOString(),
+        ...(savedItemIds ? { itemIds: savedItemIds } : {}),
+      },
+    };
   } catch (error) {
     console.error("saveMissionStep failed:", error);
     return { ok: false, error: "unknown" };

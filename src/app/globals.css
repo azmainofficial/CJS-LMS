@@ -128,23 +128,26 @@ html[lang="bn"] body {
     inset 0 2px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* Colorful 3D toy feature tiles (Sign-In & Highlights) */
+/* Colorful 3D toy feature tiles (Sign-In & Highlights) — WCAG 2.1 AA (>= 4.5:1) */
 .toy-tile-teal {
-  background: linear-gradient(180deg, #10c4aa 0%, #009b85 100%);
-  border: 2px solid #5eead4;
-  box-shadow: 0 7px 0 #006e5e, 0 14px 24px -8px rgba(0, 155, 133, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  background: linear-gradient(180deg, #007664 0%, #005c4e 100%);
+  color: #ffffff;
+  border: 2px solid #45d1bc;
+  box-shadow: 0 7px 0 #004238, 0 14px 24px -8px rgba(0, 118, 100, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 
 .toy-tile-orange {
-  background: linear-gradient(180deg, #ffb13d 0%, #f6921e 100%);
+  background: linear-gradient(180deg, #ffc159 0%, #f6921e 100%);
+  color: #1b1f3b;
   border: 2px solid #fde68a;
   box-shadow: 0 7px 0 #c06808, 0 14px 24px -8px rgba(246, 146, 30, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.5);
 }
 
 .toy-tile-purple {
-  background: linear-gradient(180deg, #9d3fb5 0%, #7c2a90 100%);
+  background: linear-gradient(180deg, #8a30a2 0%, #6b217d 100%);
+  color: #ffffff;
   border: 2px solid #d8b4fe;
-  box-shadow: 0 7px 0 #551964, 0 14px 24px -8px rgba(124, 42, 144, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 7px 0 #4a1457, 0 14px 24px -8px rgba(107, 33, 125, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 
 /* Tactile 3D pushable brand buttons */
@@ -564,4 +567,13 @@ html[lang="bn"] body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Native top-layer modal dialogs: prevent scroll chaining to the underlying page */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }

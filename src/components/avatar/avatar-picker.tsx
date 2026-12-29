@@ -332,17 +332,19 @@ export function AvatarPicker({
 
           {/* 3D Roblox R6 Character Stage OR 2D Portrait Stage */}
           {previewMode === "3d" ? (
-            <div className="relative z-10">
+            <div className="relative z-10 flex flex-col items-center">
               <AvatarStage3D
                 config={config}
                 emote={emote}
                 emoteNonce={emoteNonce}
                 viewBack={viewBack}
-                className="h-[305px] w-full sm:h-[335px]"
+                className="h-[285px] w-full sm:h-[310px]"
               />
               <p
-                className={`pointer-events-none -mt-3 text-center text-[11px] font-extrabold ${
-                  isDarkBackdrop ? "text-white/85" : "text-[#154A7A]/85"
+                className={`pointer-events-none mt-1.5 rounded-full px-3 py-0.5 text-center text-[11px] font-extrabold ${
+                  isDarkBackdrop
+                    ? "bg-slate-950/35 text-white/95"
+                    : "bg-white/65 text-[#0F274A]"
                 }`}
               >
                 {t("dragToSpin")}
@@ -358,7 +360,7 @@ export function AvatarPicker({
 
           {/* 4-Emote Pose Action Bar */}
           {previewMode === "3d" ? (
-            <div className="relative z-10 mt-3 grid grid-cols-4 gap-1.5">
+            <div className="relative z-10 mt-2.5 grid grid-cols-4 gap-1.5">
               <button
                 type="button"
                 onClick={() => triggerEmote("wave", "pop")}

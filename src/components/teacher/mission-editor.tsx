@@ -179,6 +179,19 @@ export function MissionEditor(props: MissionEditorProps) {
         setFeedback({ kind: "error", text: t(`errors.${res.error}`) });
         return;
       }
+      if (step === "video" && res.data.itemIds) {
+        const ids = res.data.itemIds;
+        setPausePointList((prev) =>
+          [...prev]
+            .sort((a, b) => a.timestampSeconds - b.timestampSeconds)
+            .map((item, idx) => (ids[idx] ? { ...item, id: ids[idx] } : item)),
+        );
+      } else if (step === "quiz" && res.data.itemIds) {
+        const ids = res.data.itemIds;
+        setQuestionList((prev) =>
+          prev.map((item, idx) => (ids[idx] ? { ...item, id: ids[idx] } : item)),
+        );
+      }
       setFeedback({ kind: "success", text: t("savedNotice") });
       if (nextStep) setActiveStep(nextStep);
       router.refresh();

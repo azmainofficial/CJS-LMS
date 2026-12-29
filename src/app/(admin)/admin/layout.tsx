@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { getLocale } from "next-intl/server";
 import { AdminSidebarShell } from "@/components/admin/admin-sidebar-shell";
 import { getDb } from "@/db";
@@ -11,19 +11,22 @@ import { pick } from "@/lib/i18n";
 /**
  * Executive Admin Console Layout with Dedicated Sidebar Navigation.
  * Every page below /admin re-checks `requireRole("admin")` itself too;
- * this layout loads live sidebar badge counts and course quick-links.
+ * this layout loads live sidebar badge counts (via SQL aggregates) and course quick-links.
  */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const user = await requireRole("admin");
   const locale = (await getLocale()) as AppLocale;
   const db = getDb();
 
-  const [invitedRows, activeUserRows, courseRows, batchRows] = await Promise.all([
+  const [[invitedCountRow], [activeUserCountRow], courseRows, batchRows] = await Promise.all([
     db
-      .select({ id: allowlistEntries.id })
+      .select({ count: sql<number>`count(*)::int` })
       .from(allowlistEntries)
       .where(eq(allowlistEntries.status, "invited")),
-    db.select({ id: users.id }).from(users).where(eq(users.isActive, true)),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(users)
+      .where(eq(users.isActive, true)),
     db
       .select({
         id: courses.id,
@@ -53,8 +56,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <AdminSidebarShell
       adminName={user.displayName || user.email.split("@")[0]}
       adminEmail={user.email}
-      invitedCount={invitedRows.length}
-      activeUsersCount={activeUserRows.length}
+      invitedCount={invitedCountRow?.count ?? 0}
+      activeUsersCount={activeUserCountRow?.count ?? 0}
       coursesCount={courseRows.length}
       batchesCount={batchRows.length}
       unassignedBatchesCount={unassignedBatchesCount}

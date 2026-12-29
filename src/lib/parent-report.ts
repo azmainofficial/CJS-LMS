@@ -186,13 +186,18 @@ export function buildWhatsAppShareUrl(phone: string, text: string): string {
 }
 
 /**
- * Extracts the client IP for anonymous rate limiting: first value of
+ * Extracts the client IP for anonymous rate limiting: prefers Vercel's
+ * non-spoofable `x-vercel-forwarded-for`, then first value of
  * `x-forwarded-for`, else `x-real-ip`, else `"unknown"`. The caller hashes it
  * via `buildRateLimitKey` — raw IPs are never stored.
  */
 export function clientIpFromHeaders(
   getHeader: (name: string) => string | null,
 ): string {
+  const vercelForwarded = getHeader("x-vercel-forwarded-for");
+  const firstVercel = vercelForwarded?.split(",")[0]?.trim();
+  if (firstVercel) return firstVercel;
+
   const forwarded = getHeader("x-forwarded-for");
   const firstForwarded = forwarded?.split(",")[0]?.trim();
   if (firstForwarded) return firstForwarded;

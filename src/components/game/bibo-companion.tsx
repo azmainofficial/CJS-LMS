@@ -36,6 +36,8 @@ export function BiboCompanion() {
   const [hopCount, setHopCount] = useState(0);
 
   const contextKey = getContextKey(pathname);
+  const hasStudentBottomNav = pathname.startsWith("/student");
+  const bottomPosClass = hasStudentBottomNav ? "bottom-20 md:bottom-5" : "bottom-4 md:bottom-5";
   const message =
     tipIndex < 0 ? t(`context.${contextKey}`) : t(`tips.${TIP_KEYS[tipIndex % TIP_KEYS.length]}`);
 
@@ -52,7 +54,7 @@ export function BiboCompanion() {
 
   if (minimized) {
     return (
-      <div className="fixed right-3 bottom-20 z-40 md:right-5 md:bottom-5">
+      <div className={`fixed right-3 z-40 md:right-5 ${bottomPosClass}`}>
         <button
           type="button"
           onClick={() => {
@@ -70,7 +72,9 @@ export function BiboCompanion() {
   }
 
   return (
-    <div className="pointer-events-none fixed right-3 bottom-20 z-40 flex flex-col items-end gap-2 md:right-5 md:bottom-5">
+    <div
+      className={`pointer-events-none fixed right-3 z-40 flex flex-col items-end gap-2 md:right-5 ${bottomPosClass}`}
+    >
       <AnimatePresence>
         {bubbleOpen ? (
           <motion.div
@@ -107,7 +111,7 @@ export function BiboCompanion() {
         ) : null}
       </AnimatePresence>
 
-      <div className="pointer-events-auto relative flex items-end gap-1">
+      <div className="pointer-events-auto relative flex items-end gap-0.5">
         <button
           type="button"
           onClick={() => {
@@ -117,9 +121,11 @@ export function BiboCompanion() {
           }}
           aria-label={t("hideLabel")}
           title={t("hideLabel")}
-          className="mb-1 flex size-6 items-center justify-center rounded-full border-2 border-[#DCE7F7] bg-white text-[#525B7A] shadow-xs hover:border-[#EC1D5A] hover:text-[#EC1D5A]"
+          className="group flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#009B85]"
         >
-          <X aria-hidden className="size-3" />
+          <span className="flex size-7 items-center justify-center rounded-full border-2 border-[#DCE7F7] bg-white text-[#525B7A] shadow-xs transition group-hover:border-[#EC1D5A] group-hover:text-[#EC1D5A]">
+            <X aria-hidden className="size-3.5" />
+          </span>
         </button>
 
         <motion.button

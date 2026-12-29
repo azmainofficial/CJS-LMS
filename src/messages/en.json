@@ -63,11 +63,11 @@
     "title": "Not on the list yet?",
     "subtitle": "Creative Juniors is a closed learning space. Every account is added by a teacher or admin before it can sign in.",
     "step1Title": "Ask your teacher or admin",
-    "step1Text": "Share the Google account email you want to use (a parent's account is fine for younger students) and ask them to add it to your course batch.",
-    "step2Title": "Use that exact Google account",
-    "step2Text": "Once it's added, come back and sign in with the same Google account. You'll go straight to your own adventure.",
+    "step1Text": "Share the email address you want to use (a parent's email is fine for younger students) and ask your teacher or admin to add it to your course batch with a starter password.",
+    "step2Title": "Sign in with your approved account",
+    "step2Text": "Once your account is added, come back and sign in with your approved email and password (or with Google, if enabled by your school). You'll go straight to your adventure.",
     "step3Title": "Already added but still blocked?",
-    "step3Text": "Make sure you picked the right Google account, then ask your teacher to check that your invite is still active.",
+    "step3Text": "Double-check your email and password, then ask your teacher or admin to confirm that your invite is still active.",
     "backToSignIn": "Back to sign in"
   },
   "RoleHome": {
@@ -144,8 +144,8 @@
       "enrollments": "Active enrollments"
     },
     "kpiPendingInvites": "{count} awaiting sign-in",
-    "kpiUserBreakdown": "{students} students · {teachers} teachers",
-    "kpiPublishedMissions": "{count} published missions",
+    "kpiUserBreakdown": "{students, plural, =1 {{studentsFormatted} student} other {{studentsFormatted} students}} · {teachers, plural, =1 {{teachersFormatted} teacher} other {{teachersFormatted} teachers}}",
+    "kpiPublishedMissions": "{count, plural, =1 {{countFormatted} published mission} other {{countFormatted} published missions}}",
     "kpiUnassignedBatches": "{count} missing a teacher",
     "kpiAllBatchesAssigned": "All teachers assigned",
     "kpiActiveSeats": "Across all class batches",
@@ -161,7 +161,7 @@
     "setupHeading": "Quick Management",
     "coursesDirectoryHeading": "Courses & Story Regions",
     "coursesDirectoryEmpty": "No courses created yet.",
-    "courseRowMeta": "{batches} batches · {students} students · {published}/{total} missions published",
+    "courseRowMeta": "{batches, plural, =1 {{batchesFormatted} batch} other {{batchesFormatted} batches}} · {students, plural, =1 {{studentsFormatted} student} other {{studentsFormatted} students}} · {published}/{total} missions published",
     "recentActivityHeading": "Recent Activity",
     "recentActivityLimit": "Latest 6 events",
     "recentActivityEmpty": "No administrative activity recorded yet.",
@@ -188,6 +188,7 @@
       "submission_request_revision": "Requested submission revision",
       "user_update_display_name": "Updated user display name",
       "user_update_role": "Changed user role",
+      "user_reset_password": "Reset starter password",
       "user_deactivate": "Deactivated user account",
       "user_reactivate": "Reactivated user account"
     },
@@ -217,7 +218,7 @@
   "AdminAllowlist": {
     "metaTitle": "Allowlist",
     "title": "Email allowlist",
-    "subtitle": "Only emails on this list can sign in with Google. No emails are sent in v1 — share the sign-in link yourself.",
+    "subtitle": "Only emails on this list can sign in with their approved email and password (or Google, when configured). No automatic emails are sent — share the sign-in link and starter password directly.",
     "inviteHeading": "Invite an email",
     "emailLabel": "Email address",
     "emailPlaceholder": "name@example.com",
@@ -280,7 +281,19 @@
     "selfRoleNote": "You can't change your own role or deactivate your own account.",
     "revokedNote": "Access is revoked. Re-invite this email on the Allowlist page first.",
     "activatedOn": "Activated {date}",
-    "addedOn": "Added {date}"
+    "addedOn": "Added {date}",
+    "resetPasswordButton": "Reset starter password",
+    "resetPasswordTitle": "Reset starter password",
+    "resetPasswordWarning": "Setting a new starter password immediately signs out all active sessions for this account.",
+    "resetPasswordLabel": "New starter password (min 6 chars)",
+    "resetPasswordPlaceholder": "Enter a new password to share with this user",
+    "resetPasswordHint": "Stored securely using scrypt hashing. Share this password directly with the user.",
+    "resetPasswordSubmit": "Save new password",
+    "resettingPassword": "Resetting…",
+    "resetPasswordCancel": "Cancel",
+    "resetPasswordClose": "Close dialog",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "AdminCourses": {
     "metaTitle": "Courses",
@@ -377,12 +390,13 @@
   },
   "AdminActions": {
     "success": {
-      "invited": "Invite added. Share the sign-in page — they can use Google with this exact email.",
+      "invited": "Invite added. Share the sign-in link and starter password directly with this user.",
       "entryUpdated": "Allowlist entry updated.",
       "revoked": "Access revoked. Any active sessions for this person were cleared.",
-      "reminderReady": "Sign-in link copied. No emails are sent in v1 — share it yourself.",
+      "reminderReady": "Sign-in link copied. Share it directly with the user.",
       "userUpdated": "Display name updated.",
       "roleUpdated": "Role saved. It applies from their next request.",
+      "passwordReset": "Starter password updated and all active sessions were signed out.",
       "deactivated": "Account deactivated and active sessions cleared.",
       "reactivated": "Account reactivated. They can sign in again.",
       "courseCreated": "Course created.",
@@ -446,7 +460,7 @@
     "allCaughtUpTitle": "Review queue is clear!",
     "allCaughtUpSubtitle": "All submitted hands-on missions have been reviewed. New student work will show up here.",
     "activeBatchesHeading": "Active batches",
-    "studentsCount": "{count} students",
+    "studentsCount": "{count, plural, =1 {{countFormatted} student} other {{countFormatted} students}}",
     "classOverview": "Class overview",
     "attendance": "Attendance",
     "coursesHeading": "Assigned courses & curriculum",
@@ -629,7 +643,9 @@
     "levelXp": "Lv {level} • {xp} XP",
     "signOut": "Sign out",
     "myClass": "My class",
-    "certificates": "Certificates"
+    "certificates": "Certificates",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "GameHud": {
     "soundOn": "Game sounds on (click to mute)",
@@ -688,7 +704,14 @@
     "cameraZoomOut": "Zoom out",
     "cameraReset": "Reset camera",
     "badgesHeading": "Your badges ({count})",
-    "noBadgesYet": "Complete missions or impress your teacher to earn your first badge!"
+    "noBadgesYet": "Complete missions or impress your teacher to earn your first badge!",
+    "openBadgesHint": "Open badge showcase",
+    "badgesShowcaseSubtitle": "Your earned achievements and next goals to unlock.",
+    "closeBadgesDialog": "Close badge showcase",
+    "earnedBadgesSection": "Earned badges",
+    "upcomingBadgesSection": "Locked badges to unlock next",
+    "celebrateBadgesButton": "Celebrate!",
+    "badgeEarnedOn": "Earned on {date}"
   },
   "StoryMap": {
     "metaTitle": "Story map",

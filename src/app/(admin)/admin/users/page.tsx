@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ActionForm } from "@/components/admin/action-form";
 import { Field, inputClass, selectClass } from "@/components/admin/field";
 import { AdminPageHeader } from "@/components/admin/page-header";
+import { ResetPasswordDialog } from "@/components/admin/reset-password-dialog";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/db";
@@ -219,39 +220,43 @@ export default async function AdminUsersPage() {
                     )}
                   </div>
 
-                  {isSelf ? null : (
-                    <div className="mt-3 border-t pt-3">
-                      {user.isActive ? (
-                        <ActionForm
-                          action={deactivateUser}
-                          className="flex flex-wrap items-center gap-x-2 gap-y-1 space-y-0"
-                        >
-                          <input type="hidden" name="userId" value={user.id} />
-                          <SubmitButton
-                            label={t("deactivate")}
-                            pendingLabel={t("deactivating")}
-                            variant="destructive"
-                            size="sm"
-                            className="rounded-full"
-                          />
-                        </ActionForm>
-                      ) : hasActiveEntry ? (
-                        <ActionForm
-                          action={reactivateUser}
-                          className="flex flex-wrap items-center gap-x-2 gap-y-1 space-y-0"
-                        >
-                          <input type="hidden" name="userId" value={user.id} />
-                          <SubmitButton
-                            label={t("reactivate")}
-                            pendingLabel={t("reactivating")}
-                            variant="secondary"
-                            size="sm"
-                            className="rounded-full"
-                          />
-                        </ActionForm>
-                      ) : null}
-                    </div>
-                  )}
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
+                    <ResetPasswordDialog
+                      userId={user.id}
+                      userLabel={user.displayName || user.email}
+                      userEmail={user.email}
+                    />
+
+                    {isSelf ? null : user.isActive ? (
+                      <ActionForm
+                        action={deactivateUser}
+                        className="flex flex-wrap items-center gap-x-2 gap-y-1 space-y-0"
+                      >
+                        <input type="hidden" name="userId" value={user.id} />
+                        <SubmitButton
+                          label={t("deactivate")}
+                          pendingLabel={t("deactivating")}
+                          variant="destructive"
+                          size="sm"
+                          className="rounded-full"
+                        />
+                      </ActionForm>
+                    ) : hasActiveEntry ? (
+                      <ActionForm
+                        action={reactivateUser}
+                        className="flex flex-wrap items-center gap-x-2 gap-y-1 space-y-0"
+                      >
+                        <input type="hidden" name="userId" value={user.id} />
+                        <SubmitButton
+                          label={t("reactivate")}
+                          pendingLabel={t("reactivating")}
+                          variant="secondary"
+                          size="sm"
+                          className="rounded-full"
+                        />
+                      </ActionForm>
+                    ) : null}
+                  </div>
                 </li>
               );
             })}

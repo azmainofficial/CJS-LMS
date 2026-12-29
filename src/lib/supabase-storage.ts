@@ -169,6 +169,55 @@ export async function createSupabaseSignedReadUrl(
   return full;
 }
 
+/**
+ * Probes an uploaded object in the private Supabase Storage bucket using a
+ * single range GET (`bytes=0-63`) to verify existence, total stored byte size,
+ * and leading magic bytes before marking a direct video upload as `ready`.
+ */
+export async function inspectSupabaseObject(
+  objectKey: string,
+  headerByteCount = 64,
+): Promise<{ exists: boolean; sizeBytes: number; headerBytes: Uint8Array }> {
+  const baseUrl = getSupabaseUrl();
+  const bucket = encodeURIComponent(getSupabaseBucket());
+  const url = `${baseUrl}/storage/v1/object/${bucket}/${encodeObjectPath(objectKey)}`;
+  const endByte = Math.max(15, headerByteCount - 1);
+
+  const res = await fetch(url, {
+    method: "GET",
+    headers: authHeaders({
+      Range: `bytes=0-${endByte}`,
+    }),
+    cache: "no-store",
+  });
+
+  if (res.status === 404 || res.status === 400) {
+    return { exists: false, sizeBytes: 0, headerBytes: new Uint8Array() };
+  }
+
+  if (!res.ok && res.status !== 206) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`Supabase inspect failed (${res.status}): ${detail}`);
+  }
+
+  const headerBytes = new Uint8Array(await res.arrayBuffer()).slice(0, headerByteCount);
+
+  // Parse total size from `Content-Range: bytes 0-63/<total>` (206) or `Content-Length` (200)
+  const contentRange = res.headers.get("content-range") ?? "";
+  const rangeMatch = contentRange.match(/\/(\d+)$/);
+  let sizeBytes = rangeMatch ? Number.parseInt(rangeMatch[1], 10) : Number.NaN;
+  if (!Number.isFinite(sizeBytes)) {
+    const contentLength = res.headers.get("content-length") ?? "";
+    sizeBytes = contentLength ? Number.parseInt(contentLength, 10) : headerBytes.byteLength;
+  }
+
+  return {
+    exists: true,
+    sizeBytes: Number.isFinite(sizeBytes) ? sizeBytes : 0,
+    headerBytes,
+  };
+}
+
 /** Deletes an object from the private Supabase Storage bucket (idempotent). */
 export async function deleteSupabaseObject(objectKey: string): Promise<void> {
   const baseUrl = getSupabaseUrl();

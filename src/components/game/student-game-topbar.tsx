@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,12 +10,14 @@ import {
   Coins,
   Gamepad2,
   LogOut,
+  Menu,
   Palette,
   ShoppingBag,
   Star,
   Users,
   Volume2,
   VolumeX,
+  X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { signOutAction } from "@/actions/auth";
@@ -62,6 +65,39 @@ export function StudentGameTopBar({
   const tHud = useTranslations("GameHud");
   const tCommon = useTranslations("Common");
   const { muted, toggleMute, play } = useGameSound();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuId = useId();
+  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+        mobileMenuTriggerRef.current?.focus();
+      }
+    }
+
+    function handlePointerDown(e: PointerEvent) {
+      const target = e.target as Node | null;
+      if (
+        target &&
+        !mobileMenuRef.current?.contains(target) &&
+        !mobileMenuTriggerRef.current?.contains(target)
+      ) {
+        setMobileMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [mobileMenuOpen]);
 
   const isAdventure =
     pathname === "/student" ||
@@ -78,12 +114,12 @@ export function StudentGameTopBar({
   return (
     <>
       <header className="rbx-topbar sticky top-0 z-50 w-full text-[#0F274A]">
-        <div className="mx-auto flex min-h-[4.2rem] w-full max-w-[1440px] items-center justify-between gap-2.5 px-3 py-1.5 sm:px-5">
+        <div className="mx-auto flex min-h-[4.2rem] w-full max-w-[1440px] items-center justify-between gap-2 px-3 py-1.5 sm:gap-2.5 sm:px-5">
           {/* LEFT: Clean Brand Logo Capsule */}
           <Link
             href="/student"
             onClick={() => play("click")}
-            className="flex shrink-0 items-center rounded-2xl px-1.5 py-1 transition hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A2FF]"
+            className="flex min-w-0 shrink-0 items-center rounded-2xl px-1 py-1 transition hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A2FF] sm:px-1.5"
             aria-label={tCommon("brand")}
           >
             <Image
@@ -92,7 +128,7 @@ export function StudentGameTopBar({
               width={126}
               height={48}
               priority
-              className="h-9 w-auto object-contain sm:h-10"
+              className="h-8 w-auto object-contain sm:h-10"
             />
           </Link>
 
@@ -104,6 +140,7 @@ export function StudentGameTopBar({
             <Link
               href="/student"
               onClick={() => play("click")}
+              aria-current={isAdventure ? "page" : undefined}
               aria-label={t("myAdventure")}
               title={t("myAdventure")}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
@@ -119,6 +156,7 @@ export function StudentGameTopBar({
             <Link
               href="/student/community"
               onClick={() => play("click")}
+              aria-current={isCommunity ? "page" : undefined}
               aria-label={t("myClass")}
               title={t("myClass")}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
@@ -127,13 +165,17 @@ export function StudentGameTopBar({
                   : "text-[#1E3B63] hover:bg-white/65 hover:text-[#008AE6]"
               }`}
             >
-              <Users aria-hidden className="size-4 text-[#0088EB]" />
+              <Users
+                aria-hidden
+                className={`size-4 ${isCommunity ? "text-white" : "text-[#0088EB]"}`}
+              />
               <span className="hidden xl:inline">{t("myClass")}</span>
             </Link>
 
             <Link
               href="/student/avatar"
               onClick={() => play("click")}
+              aria-current={isAvatar ? "page" : undefined}
               aria-label={t("avatar")}
               title={t("avatar")}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
@@ -142,13 +184,17 @@ export function StudentGameTopBar({
                   : "text-[#1E3B63] hover:bg-white/65 hover:text-[#7224E6]"
               }`}
             >
-              <Palette aria-hidden className="size-4 text-[#8B3DFF]" />
+              <Palette
+                aria-hidden
+                className={`size-4 ${isAvatar ? "text-white" : "text-[#8B3DFF]"}`}
+              />
               <span className="hidden xl:inline">{t("avatar")}</span>
             </Link>
 
             <Link
               href="/student/shop"
               onClick={() => play("click")}
+              aria-current={isShop ? "page" : undefined}
               aria-label={t("shop")}
               title={t("shop")}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
@@ -157,13 +203,17 @@ export function StudentGameTopBar({
                   : "text-[#1E3B63] hover:bg-white/65 hover:text-[#008A55]"
               }`}
             >
-              <ShoppingBag aria-hidden className="size-4 text-[#00B06F]" />
+              <ShoppingBag
+                aria-hidden
+                className={`size-4 ${isShop ? "text-white" : "text-[#00B06F]"}`}
+              />
               <span className="hidden xl:inline">{t("shop")}</span>
             </Link>
 
             <Link
               href="/student/certificates"
               onClick={() => play("click")}
+              aria-current={isCertificates ? "page" : undefined}
               aria-label={t("certificates")}
               title={t("certificates")}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
@@ -172,13 +222,17 @@ export function StudentGameTopBar({
                   : "text-[#1E3B63] hover:bg-white/65 hover:text-[#C77D00]"
               }`}
             >
-              <Award aria-hidden className="size-4 text-[#B77900]" />
+              <Award
+                aria-hidden
+                className={`size-4 ${isCertificates ? "text-[#4A2500]" : "text-[#B77900]"}`}
+              />
               <span className="hidden xl:inline">{t("certificates")}</span>
             </Link>
 
             <Link
               href="/student/notifications"
               onClick={() => play("click")}
+              aria-current={isNotifications ? "page" : undefined}
               aria-label={t("notifications")}
               title={t("notifications")}
               className={`relative inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
@@ -187,7 +241,10 @@ export function StudentGameTopBar({
                   : "text-[#1E3B63] hover:bg-white/65 hover:text-[#C77D00]"
               }`}
             >
-              <Bell aria-hidden className="size-4 text-[#F59E0B]" />
+              <Bell
+                aria-hidden
+                className={`size-4 ${isNotifications ? "text-[#4A2500]" : "text-[#F59E0B]"}`}
+              />
               <span className="hidden xl:inline">{t("notifications")}</span>
               {unreadCount > 0 ? (
                 <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#FF2E63] px-1.5 py-0.5 text-[10px] font-black text-white shadow-sm">
@@ -198,13 +255,13 @@ export function StudentGameTopBar({
           </nav>
 
           {/* RIGHT: Coins Pill + Frosted Glass Player Profile XP Pill + Utility Caps */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Learning-Earned Coins Balance Pill -> Avatar Shop */}
             <Link
               href="/student/shop"
               onClick={() => play("click")}
               title={t("shop")}
-              className="rbx-btn-gold inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black"
+              className="rbx-btn-gold inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-black sm:gap-1.5 sm:px-3"
             >
               <Coins aria-hidden className="size-3.5 text-[#78350F]" />
               <span>{formatNumber(coins, locale)}</span>
@@ -256,11 +313,11 @@ export function StudentGameTopBar({
               <span>{tHud("levelShort", { level: formatNumber(level, locale) })}</span>
             </div>
 
-            {/* Frosted Segmented EN | বাংলা Pill */}
+            {/* Frosted Segmented EN | বাংলা Pill (inline on sm+, in mobile popover on < sm) */}
             <div
               role="group"
               aria-label={tCommon("languageLabel")}
-              className="rbx-track inline-flex items-center rounded-full p-0.5"
+              className="rbx-track hidden items-center rounded-full p-0.5 sm:inline-flex"
             >
               {locales.map((item) => {
                 const active = item === locale;
@@ -283,14 +340,14 @@ export function StudentGameTopBar({
               })}
             </div>
 
-            {/* Circular Glossy Sound Button */}
+            {/* Circular Glossy Sound Button (inline on sm+, in mobile popover on < sm) */}
             <button
               type="button"
               onClick={toggleMute}
               aria-label={muted ? tHud("soundOff") : tHud("soundOn")}
               title={muted ? tHud("soundOff") : tHud("soundOn")}
               aria-pressed={!muted}
-              className={`flex size-9 items-center justify-center rounded-full transition ${
+              className={`hidden size-9 items-center justify-center rounded-full transition sm:flex ${
                 muted ? "rbx-btn-white text-[#64748B]" : "rbx-btn-play"
               }`}
             >
@@ -301,8 +358,8 @@ export function StudentGameTopBar({
               )}
             </button>
 
-            {/* Frosted Glass Sign Out Pill */}
-            <form action={signOutAction}>
+            {/* Frosted Glass Sign Out Pill (inline on sm+, in mobile popover on < sm) */}
+            <form action={signOutAction} className="hidden sm:block">
               <button
                 type="submit"
                 title={t("signOut")}
@@ -312,6 +369,90 @@ export function StudentGameTopBar({
                 <span className="hidden xl:inline">{t("signOut")}</span>
               </button>
             </form>
+
+            {/* Mobile (< sm) Compact Utilities Menu Button (>= 44x44px touch target) */}
+            <button
+              ref={mobileMenuTriggerRef}
+              type="button"
+              onClick={() => {
+                play("click");
+                setMobileMenuOpen((prev) => !prev);
+              }}
+              aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuId}
+              aria-label={mobileMenuOpen ? t("closeMenu") : t("openMenu")}
+              className="rbx-btn-white inline-flex size-11 items-center justify-center rounded-full sm:hidden"
+            >
+              {mobileMenuOpen ? (
+                <X aria-hidden className="size-5" />
+              ) : (
+                <Menu aria-hidden className="size-5" />
+              )}
+            </button>
+
+            {/* Mobile (< sm) Utilities Popover: Language, Sound, Sign Out (>= 44px touch targets) */}
+            {mobileMenuOpen ? (
+              <div
+                ref={mobileMenuRef}
+                id={mobileMenuId}
+                className="rbx-callout absolute top-full right-0 z-50 mt-2 w-60 space-y-2.5 rounded-3xl p-3 sm:hidden"
+              >
+                <div
+                  role="group"
+                  aria-label={tCommon("languageLabel")}
+                  className="rbx-track grid grid-cols-2 gap-1 rounded-2xl p-1"
+                >
+                  {locales.map((item) => {
+                    const active = item === locale;
+                    return (
+                      <form key={item} action={setLocaleAction.bind(null, item)}>
+                        <button
+                          type="submit"
+                          lang={item}
+                          aria-pressed={active}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={`flex min-h-11 w-full items-center justify-center rounded-xl px-2 text-xs font-black transition ${
+                            active
+                              ? "rbx-btn-blue"
+                              : "text-[#3B5980] hover:bg-white/60 hover:text-[#0F274A]"
+                          }`}
+                        >
+                          {tCommon(item === "en" ? "english" : "bangla")}
+                        </button>
+                      </form>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleMute();
+                  }}
+                  aria-pressed={!muted}
+                  className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl px-3 text-xs font-black transition ${
+                    muted ? "rbx-btn-white text-[#47648A]" : "rbx-btn-play"
+                  }`}
+                >
+                  {muted ? (
+                    <VolumeX aria-hidden className="size-4 shrink-0" />
+                  ) : (
+                    <Volume2 aria-hidden className="size-4 shrink-0" />
+                  )}
+                  <span className="truncate">{muted ? tHud("soundOff") : tHud("soundOn")}</span>
+                </button>
+
+                <form action={signOutAction}>
+                  <button
+                    type="submit"
+                    className="rbx-btn-white flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl px-3 text-xs font-black text-[#C21242]"
+                  >
+                    <LogOut aria-hidden className="size-4 shrink-0" />
+                    <span>{t("signOut")}</span>
+                  </button>
+                </form>
+              </div>
+            ) : null}
           </div>
         </div>
       </header>

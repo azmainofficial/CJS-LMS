@@ -81,19 +81,36 @@ export default async function StudentCourseMapPage({ params }: PageProps) {
 
   const stateMap = new Map(states.map((s) => [s.missionId, s.status]));
 
-  const earnedBadges = await db
-    .select({
-      id: studentBadges.id,
-      titleEn: badges.titleEn,
-      titleBn: badges.titleBn,
-      descriptionEn: badges.descriptionEn,
-      descriptionBn: badges.descriptionBn,
-      note: studentBadges.note,
-    })
-    .from(studentBadges)
-    .innerJoin(badges, eq(studentBadges.badgeId, badges.id))
-    .where(eq(studentBadges.studentId, student.id))
-    .orderBy(desc(studentBadges.awardedAt));
+  const [earnedBadges, allActiveBadges] = await Promise.all([
+    db
+      .select({
+        id: studentBadges.id,
+        badgeId: studentBadges.badgeId,
+        titleEn: badges.titleEn,
+        titleBn: badges.titleBn,
+        descriptionEn: badges.descriptionEn,
+        descriptionBn: badges.descriptionBn,
+        note: studentBadges.note,
+        awardedAt: studentBadges.awardedAt,
+      })
+      .from(studentBadges)
+      .innerJoin(badges, eq(studentBadges.badgeId, badges.id))
+      .where(eq(studentBadges.studentId, student.id))
+      .orderBy(desc(studentBadges.awardedAt)),
+    db
+      .select({
+        id: badges.id,
+        titleEn: badges.titleEn,
+        titleBn: badges.titleBn,
+        descriptionEn: badges.descriptionEn,
+        descriptionBn: badges.descriptionBn,
+      })
+      .from(badges)
+      .where(eq(badges.isActive, true))
+      .orderBy(asc(badges.sortOrder), asc(badges.code)),
+  ]);
+
+  const earnedBadgeIds = new Set(earnedBadges.map((b) => b.badgeId));
 
   return (
     <StudentWorldClient
@@ -123,7 +140,15 @@ export default async function StudentCourseMapPage({ params }: PageProps) {
         title: pick(locale, { en: b.titleEn, bn: b.titleBn }),
         description:
           b.note || pick(locale, { en: b.descriptionEn, bn: b.descriptionBn }),
+        awardedAt: b.awardedAt.toISOString(),
       }))}
+      upcomingBadges={allActiveBadges
+        .filter((b) => !earnedBadgeIds.has(b.id))
+        .map((b) => ({
+          id: b.id,
+          title: pick(locale, { en: b.titleEn, bn: b.titleBn }),
+          description: pick(locale, { en: b.descriptionEn, bn: b.descriptionBn }),
+        }))}
     />
   );
 }

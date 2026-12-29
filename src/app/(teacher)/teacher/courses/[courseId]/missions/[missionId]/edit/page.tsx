@@ -83,6 +83,7 @@ export default async function EditMissionPage({ params }: PageProps) {
             : null
         }
         pausePoints={data.pausePoints.map((p) => ({
+          id: p.id,
           timestampSeconds: p.timestampSeconds,
           promptEn: p.promptEn,
           promptBn: p.promptBn,
@@ -101,6 +102,7 @@ export default async function EditMissionPage({ params }: PageProps) {
             : null
         }
         questions={data.questions.map((q) => ({
+          id: q.id,
           promptEn: q.promptEn,
           promptBn: q.promptBn,
           options: q.options,

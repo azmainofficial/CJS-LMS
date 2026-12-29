@@ -8,10 +8,20 @@ import { signIn } from "@/auth";
 import { getDb } from "@/db";
 import { allowlistEntries, sessions, users } from "@/db/schema";
 import { isLocalDevAuthEnabled } from "@/lib/auth/local-dev";
-import { verifyPassword } from "@/lib/auth/password";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { normalizeEmail } from "@/lib/email";
 import { clientIpFromHeaders } from "@/lib/parent-report";
 import { RATE_LIMIT_RULES, buildRateLimitKey, consumeRateLimit } from "@/lib/rate-limit";
+
+// Lazily generated dummy scrypt hash so rejected lookups still run constant-time
+// password work, preventing timing and error-code allowlist enumeration.
+let dummyPasswordHash: string | null = null;
+function getDummyPasswordHash(): string {
+  if (!dummyPasswordHash) {
+    dummyPasswordHash = hashPassword(randomBytes(24).toString("hex"));
+  }
+  return dummyPasswordHash;
+}
 
 function getSessionCookieConfig(): { name: string; secure: boolean } {
   const isHttps =
@@ -51,12 +61,19 @@ export async function signInWithPasswordAction(formData: FormData): Promise<void
   const db = getDb();
   const headerStore = await headers();
   const clientIp = clientIpFromHeaders((name) => headerStore.get(name));
-  const rate = await consumeRateLimit(
-    db,
-    buildRateLimitKey("pwd-login", clientIp),
-    RATE_LIMIT_RULES.passwordSignIn,
-  );
-  if (!rate.allowed) {
+  const [ipRate, pairRate] = await Promise.all([
+    consumeRateLimit(
+      db,
+      buildRateLimitKey("pwd-login", clientIp),
+      RATE_LIMIT_RULES.passwordSignIn,
+    ),
+    consumeRateLimit(
+      db,
+      buildRateLimitKey("pwd-login-pair", `${clientIp}:${email}`),
+      RATE_LIMIT_RULES.passwordSignIn,
+    ),
+  ]);
+  if (!ipRate.allowed || !pairRate.allowed) {
     redirect("/sign-in?error=RateLimited");
   }
 
@@ -75,26 +92,24 @@ export async function signInWithPasswordAction(formData: FormData): Promise<void
     )
     .limit(1);
 
-  if (!entry) {
-    redirect("/sign-in?error=AccessDenied");
-  }
+  let [user] = entry
+    ? await db
+        .select({
+          id: users.id,
+          isActive: users.isActive,
+          passwordHash: users.passwordHash,
+        })
+        .from(users)
+        .where(sql`lower(${users.email}) = ${email}`)
+        .limit(1)
+    : [undefined];
 
-  let [user] = await db
-    .select({
-      id: users.id,
-      isActive: users.isActive,
-      passwordHash: users.passwordHash,
-    })
-    .from(users)
-    .where(sql`lower(${users.email}) = ${email}`)
-    .limit(1);
-
-  if (user && !user.isActive) {
-    redirect("/sign-in?error=AccessDenied");
-  }
-
-  const storedHash = user?.passwordHash ?? entry.passwordHash;
-  if (!verifyPassword(password, storedHash)) {
+  const isEligible = Boolean(entry) && (!user || user.isActive);
+  const storedHash = isEligible ? (user?.passwordHash ?? entry?.passwordHash ?? null) : null;
+  // Always run scrypt verification and return a single generic InvalidCredentials error
+  // so non-allowlisted / deactivated emails cannot be enumerated.
+  const passwordValid = verifyPassword(password, storedHash ?? getDummyPasswordHash());
+  if (!isEligible || !storedHash || !passwordValid || !entry) {
     redirect("/sign-in?error=InvalidCredentials");
   }
 
