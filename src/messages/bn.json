@@ -711,7 +711,11 @@
     "earnedBadgesSection": "অর্জিত ব্যাজ",
     "upcomingBadgesSection": "পরবর্তীতে আনলক করার ব্যাজ",
     "celebrateBadgesButton": "উদযাপন করো!",
-    "badgeEarnedOn": "অর্জনের তারিখ: {date}"
+    "badgeEarnedOn": "অর্জনের তারিখ: {date}",
+    "inspectBadgeButton": "3D দেখো",
+    "backToAllBadges": "সব ব্যাজ",
+    "badgeCriteriaHeading": "যেভাবে এই মেডালিয়ন অর্জন করলে",
+    "badgeTiltHint": "মেডালিয়ন কাত করে ঝিলিক দেখতে মাউস নাড়াও বা ট্রফিটি ঘোরাও!"
   },
   "StoryMap": {
     "metaTitle": "গল্পের ম্যাপ",

@@ -711,7 +711,11 @@
     "earnedBadgesSection": "Earned badges",
     "upcomingBadgesSection": "Locked badges to unlock next",
     "celebrateBadgesButton": "Celebrate!",
-    "badgeEarnedOn": "Earned on {date}"
+    "badgeEarnedOn": "Earned on {date}",
+    "inspectBadgeButton": "Inspect 3D",
+    "backToAllBadges": "All badges",
+    "badgeCriteriaHeading": "How you earned this medallion",
+    "badgeTiltHint": "Move pointer or drag the trophy to tilt & shine your medallion!"
   },
   "StoryMap": {
     "metaTitle": "Story map",

@@ -50,3 +50,13 @@ jobs:
           AUTH_SECRET: ci-build-placeholder-secret-32-chars-min
           NEXT_PUBLIC_APP_URL: https://cjs-lms.vercel.app
         run: npm run build
+
+      - name: 7. Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: 8. Playwright E2E & WCAG AA accessibility checks
+        env:
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
+          AUTH_SECRET: ci-e2e-placeholder-secret-32-chars-min
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3100
+        run: npm run test:e2e

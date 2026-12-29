@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Local embedded Postgres data + scratch scripts (never committed).
     ".local-data/**",
+    // Playwright test output artifacts.
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

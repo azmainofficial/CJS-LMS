@@ -373,6 +373,7 @@ export function Bibo3DScene({
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
+    renderer.domElement.addEventListener("pointercancel", onPointerUp);
     document.addEventListener("visibilitychange", onVisibility);
 
     if (reducedMotion) renderStatic();
@@ -399,6 +400,7 @@ export function Bibo3DScene({
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("pointercancel", onPointerUp);
       disposeObject3D(scene);
       renderer.dispose();
     };

@@ -709,6 +709,7 @@ export function AvatarStage3D({
     viewBackRef: { current: boolean };
     emoteState: { type: AvatarEmote; startedAt: number };
     renderOnce: () => void;
+    syncViewBack: (back: boolean) => void;
   } | null>(null);
 
   useEffect(() => {
@@ -736,7 +737,7 @@ export function AvatarStage3D({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
@@ -925,6 +926,14 @@ export function AvatarStage3D({
       renderer.render(scene, camera);
     };
 
+    const syncViewBack = (back: boolean) => {
+      viewBackRef.current = back;
+      if (reducedMotion) {
+        stageRoot.rotation.y = dragRotY + (back ? Math.PI : 0);
+        renderOnce();
+      }
+    };
+
     sceneRefs.current = {
       skinMat,
       outfitMainMat,
@@ -941,6 +950,7 @@ export function AvatarStage3D({
       viewBackRef,
       emoteState,
       renderOnce,
+      syncViewBack,
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -1060,6 +1070,7 @@ export function AvatarStage3D({
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
+    renderer.domElement.addEventListener("pointercancel", onPointerUp);
     document.addEventListener("visibilitychange", onVisibility);
 
     stageRoot.rotation.y = dragRotY;
@@ -1086,6 +1097,7 @@ export function AvatarStage3D({
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("pointercancel", onPointerUp);
       sceneRefs.current = null;
       disposeGroup(scene);
       renderer.dispose();
@@ -1137,11 +1149,11 @@ export function AvatarStage3D({
     refs.renderOnce();
   }, [config]);
 
-  // Sync back-view flip
+  // Sync back-view flip (renders immediately on demand under reduced motion)
   useEffect(() => {
     const refs = sceneRefs.current;
     if (!refs) return;
-    refs.viewBackRef.current = viewBack;
+    refs.syncViewBack(viewBack);
   }, [viewBack]);
 
   // Trigger Wave / Jump / Spin / Dance emotes

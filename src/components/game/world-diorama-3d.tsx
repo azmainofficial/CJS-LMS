@@ -169,12 +169,22 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
     const playRef = useRef(play);
     const selectedIdRef = useRef<string | null>(selectedStopId);
 
-    const cameraStateRef = useRef({
+    const cameraStateRef = useRef<{
+      targetYaw: number;
+      targetPitch: number;
+      targetDistance: number;
+      targetLookAt: THREE.Vector3;
+      islandPositions: Map<string, THREE.Vector3>;
+      requestRender: () => void;
+      moveBiboToStop: (stopId: string, celebrate?: boolean) => void;
+    }>({
       targetYaw: -0.22,
       targetPitch: 0.42,
       targetDistance: 13.5,
       targetLookAt: new THREE.Vector3(0, 0.6, 0),
       islandPositions: new Map<string, THREE.Vector3>(),
+      requestRender: () => {},
+      moveBiboToStop: () => {},
     });
 
     useEffect(() => {
@@ -189,6 +199,10 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
         : undefined;
       if (pos) {
         cameraStateRef.current.targetLookAt.set(pos.x * 0.6, pos.y + 0.55, pos.z * 0.6);
+        if (selectedStopId) {
+          cameraStateRef.current.moveBiboToStop(selectedStopId, false);
+        }
+        cameraStateRef.current.requestRender();
       }
     }, [onSelectStop, onLaunchMission, onWebglFallback, play, selectedStopId]);
 
@@ -198,23 +212,28 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
           8,
           cameraStateRef.current.targetDistance - 2.2,
         );
+        cameraStateRef.current.requestRender();
       },
       zoomOut() {
         cameraStateRef.current.targetDistance = Math.min(
           22,
           cameraStateRef.current.targetDistance + 2.2,
         );
+        cameraStateRef.current.requestRender();
       },
       resetCamera() {
         cameraStateRef.current.targetYaw = -0.22;
         cameraStateRef.current.targetPitch = 0.42;
         cameraStateRef.current.targetDistance = Math.max(12.2, stops.length * 2.1 + 7.2);
         cameraStateRef.current.targetLookAt.set(0, 0.6, 0);
+        cameraStateRef.current.requestRender();
       },
       focusStop(stopId: string) {
         const pos = cameraStateRef.current.islandPositions.get(stopId);
         if (pos) {
           cameraStateRef.current.targetLookAt.set(pos.x * 0.65, pos.y + 0.55, pos.z * 0.65);
+          cameraStateRef.current.moveBiboToStop(stopId, false);
+          cameraStateRef.current.requestRender();
         }
       },
     }));
@@ -248,12 +267,43 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       container.innerHTML = "";
       container.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0xc7edff, 0.011);
+      scene.fog = new THREE.FogExp2(0xd4f1ff, 0.0085);
+
+      // Soft vertex-colored sky atmosphere dome for subtle horizon depth while orbiting
+      const skyGeo = new THREE.SphereGeometry(68, 24, 16);
+      const skyPos = skyGeo.attributes.position;
+      const skyColors = new Float32Array(skyPos.count * 3);
+      const topColor = new THREE.Color(themeKey === "citadel" ? 0x3b82f6 : 0x2eb2ff);
+      const midColor = new THREE.Color(0xa6e1ff);
+      const lowColor = new THREE.Color(0xeaf8ff);
+      const tmpColor = new THREE.Color();
+      for (let i = 0; i < skyPos.count; i += 1) {
+        const ny = THREE.MathUtils.clamp((skyPos.getY(i) + 18) / 68, 0, 1);
+        if (ny > 0.48) {
+          tmpColor.copy(midColor).lerp(topColor, (ny - 0.48) / 0.52);
+        } else {
+          tmpColor.copy(lowColor).lerp(midColor, ny / 0.48);
+        }
+        skyColors[i * 3] = tmpColor.r;
+        skyColors[i * 3 + 1] = tmpColor.g;
+        skyColors[i * 3 + 2] = tmpColor.b;
+      }
+      skyGeo.setAttribute("color", new THREE.BufferAttribute(skyColors, 3));
+      const skyDome = new THREE.Mesh(
+        skyGeo,
+        new THREE.MeshBasicMaterial({
+          vertexColors: true,
+          side: THREE.BackSide,
+          depthWrite: false,
+          fog: false,
+        }),
+      );
+      scene.add(skyDome);
 
       const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 140);
 
@@ -404,9 +454,9 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
       const petCubes: { group: THREE.Group; center: THREE.Vector3; radius: number; phase: number }[] = [];
       const clouds: { group: THREE.Group; baseX: number; speed: number; phase: number }[] = [];
 
-      let activeIslandGroup: THREE.Group | null = null;
-      let biboAnchorPos = new THREE.Vector3(0, 0.72, 0);
-      let blockyBiboRef: THREE.Group | null = null;
+      const biboHolder = new THREE.Group();
+      const biboPadOffsetY = 0.58;
+      let blockyBiboRef: THREE.Group | null = createBlockyBibo();
 
       // Helper: build tiny blocky flowers + grass details for an island
       const flowerPetals = [0xff4d6d, 0xffd600, 0x00a2ff] as const;
@@ -585,14 +635,6 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
           beam.position.y = 1.66;
           beam.userData = { noShadow: true };
           island.add(beam);
-
-          if (!activeIslandGroup) {
-            activeIslandGroup = island;
-            biboAnchorPos = new THREE.Vector3(0, 0.58, 0);
-            blockyBiboRef = createBlockyBibo();
-            blockyBiboRef.position.copy(biboAnchorPos);
-            island.add(blockyBiboRef);
-          }
         } else if (isCompleted) {
           // Bright Roblox Emerald Completed Pad + 3 Glossy Gold Stars
           const pad = new THREE.Mesh(
@@ -837,76 +879,173 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
       }
 
       // ---------------------------------------------------------------------
-      // CHUNKY BLOCKY WHITE ROBLOX CLOUDS IN THE BRIGHT BLUE SKY
+      // SOFT LAYERED MULTI-PUFF LOW-POLY CLOUDS IN THE BRIGHT SKY
       // ---------------------------------------------------------------------
+      const cloudPuffGeo = new THREE.IcosahedronGeometry(1, 1);
+      const cloudTopMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.74,
+        metalness: 0.0,
+      });
+      const cloudUnderMat = new THREE.MeshStandardMaterial({
+        color: 0xdff2ff,
+        roughness: 0.84,
+        metalness: 0.0,
+      });
       const cloudSpots = [
-        [-9.5, 3.8, -7, 1.3],
-        [9.8, 4.2, -8, 1.45],
-        [-10, -2.0, -3, 1.6],
-        [10.2, -1.6, -2, 1.5],
-        [0, -3.2, -6.5, 1.9],
-        [-4.5, 4.6, -10.5, 1.35],
-        [4.8, 4.9, -11, 1.3],
+        [-9.8, 3.8, -7.2, 1.25],
+        [9.9, 4.3, -8.2, 1.4],
+        [-10.2, -1.9, -3.4, 1.5],
+        [10.4, -1.5, -2.5, 1.42],
+        [0.2, -3.1, -6.8, 1.75],
+        [-4.8, 4.8, -10.8, 1.3],
+        [5.1, 5.1, -11.2, 1.26],
+      ] as const;
+      const puffLayout = [
+        { pos: [0, -0.14, 0], scale: [1.55, 0.42, 0.92], under: true },
+        { pos: [-0.82, 0.04, 0.08], scale: [0.76, 0.56, 0.68], under: false },
+        { pos: [0.05, 0.28, 0.02], scale: [0.95, 0.72, 0.78], under: false },
+        { pos: [0.86, 0.02, -0.06], scale: [0.72, 0.52, 0.65], under: false },
+        { pos: [-0.28, 0.16, -0.35], scale: [0.68, 0.5, 0.58], under: true },
       ] as const;
       for (let c = 0; c < cloudSpots.length; c += 1) {
         const [cx, cy, cz, cs] = cloudSpots[c];
         const cg = new THREE.Group();
-        const main = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.72, 1.3), whitePlasticMat);
-        cg.add(main);
-        const top = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.55, 1.05), whitePlasticMat);
-        top.position.set(0.15, 0.5, 0);
-        cg.add(top);
+        for (const puff of puffLayout) {
+          const mesh = new THREE.Mesh(
+            cloudPuffGeo,
+            puff.under ? cloudUnderMat : cloudTopMat,
+          );
+          mesh.position.set(puff.pos[0], puff.pos[1], puff.pos[2]);
+          mesh.scale.set(puff.scale[0], puff.scale[1], puff.scale[2]);
+          mesh.userData = { noShadow: true };
+          cg.add(mesh);
+        }
         cg.position.set(cx, cy, cz);
+        cg.rotation.y = (c % 4) * 0.45 - 0.5;
         cg.scale.setScalar(cs);
         scene.add(cg);
-        clouds.push({ group: cg, baseX: cx, speed: 0.16 + (c % 3) * 0.05, phase: c * 1.2 });
+        clouds.push({ group: cg, baseX: cx, speed: 0.14 + (c % 3) * 0.045, phase: c * 1.2 });
       }
 
-      // Load Sculta 3D Bibo on the active SpawnLocation pad
+      // ---------------------------------------------------------------------
+      // BIBO MASCOT HOLDER (STEPPING-STONE ISLAND HOPPING + CELEBRATION BURST)
+      // ---------------------------------------------------------------------
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let loadedBiboModel: THREE.Object3D | null = null;
-      if (activeIslandGroup) {
-        const loader = new GLTFLoader();
-        const targetIsland = activeIslandGroup;
-        loader.load(
-          "/models/bibo-robot.glb",
-          (gltf) => {
-            if (disposed) {
-              disposeSceneTree(gltf.scene);
-              return;
-            }
-            if (blockyBiboRef) {
-              targetIsland.remove(blockyBiboRef);
-              disposeSceneTree(blockyBiboRef);
-              blockyBiboRef = null;
-            }
-            const model = gltf.scene;
-            const box = new THREE.Box3().setFromObject(model);
-            const size = box.getSize(new THREE.Vector3());
-            const maxDim = Math.max(size.x, size.y, size.z) || 1;
-            const scale = 1.68 / maxDim;
-            model.scale.setScalar(scale);
-            const minScaledY = box.min.y * scale;
-            const center = box.getCenter(new THREE.Vector3()).multiplyScalar(scale);
-            model.position.set(
-              biboAnchorPos.x - center.x,
-              biboAnchorPos.y - minScaledY,
-              biboAnchorPos.z - center.z,
-            );
-            model.traverse((obj) => {
-              if (obj instanceof THREE.Mesh) {
-                obj.castShadow = true;
-                obj.receiveShadow = true;
-              }
-            });
-            targetIsland.add(model);
-            loadedBiboModel = model;
-          },
-          undefined,
-          () => {
-            // Keep blocky Bibo fallback
-          },
-        );
+      const biboVisualGroup = new THREE.Group();
+      if (blockyBiboRef) {
+        biboVisualGroup.add(blockyBiboRef);
       }
+      biboHolder.add(biboVisualGroup);
+
+      // Gentle highlight ring shown when Bibo arrives cleanly under reduced-motion
+      const biboHighlightRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.68, 0.92, 28),
+        new THREE.MeshBasicMaterial({
+          color: 0xffd43b,
+          transparent: true,
+          opacity: 0.85,
+          side: THREE.DoubleSide,
+        }),
+      );
+      biboHighlightRing.rotation.x = -Math.PI / 2;
+      biboHighlightRing.position.y = 0.05;
+      biboHighlightRing.visible = false;
+      biboHighlightRing.userData = { noShadow: true };
+      biboHolder.add(biboHighlightRing);
+      world.add(biboHolder);
+
+      // Celebratory 3D particle burst pool when Bibo lands on a newly unlocked island
+      const burstCount = 28;
+      const burstPositions = new Float32Array(burstCount * 3);
+      const burstColors = new Float32Array(burstCount * 3);
+      const burstVelocities: THREE.Vector3[] = [];
+      const burstPalette = [
+        new THREE.Color(0xffd43b),
+        new THREE.Color(0x00d27a),
+        new THREE.Color(0x38bdf8),
+        new THREE.Color(0xff6b9d),
+      ];
+      for (let i = 0; i < burstCount; i += 1) {
+        const col = burstPalette[i % burstPalette.length];
+        burstColors[i * 3] = col.r;
+        burstColors[i * 3 + 1] = col.g;
+        burstColors[i * 3 + 2] = col.b;
+        burstVelocities.push(new THREE.Vector3());
+      }
+      const burstGeo = new THREE.BufferGeometry();
+      burstGeo.setAttribute("position", new THREE.BufferAttribute(burstPositions, 3));
+      burstGeo.setAttribute("color", new THREE.BufferAttribute(burstColors, 3));
+      const burstMat = new THREE.PointsMaterial({
+        size: 0.24,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const burstPoints = new THREE.Points(burstGeo, burstMat);
+      burstPoints.visible = false;
+      world.add(burstPoints);
+
+      let burstAge = -1;
+      const burstDuration = 0.9;
+      const triggerCelebrationBurst = (origin: THREE.Vector3) => {
+        if (reducedMotion) return;
+        burstAge = 0;
+        burstPoints.visible = true;
+        burstMat.opacity = 1;
+        const posAttr = burstGeo.getAttribute("position") as THREE.BufferAttribute;
+        for (let i = 0; i < burstCount; i += 1) {
+          const angle = (i / burstCount) * Math.PI * 2 + (i % 3) * 0.22;
+          const speed = 1.6 + (i % 5) * 0.48;
+          burstVelocities[i].set(
+            Math.cos(angle) * speed,
+            2.6 + (i % 4) * 0.65,
+            Math.sin(angle) * speed,
+          );
+          posAttr.setXYZ(i, origin.x, origin.y + 0.55, origin.z);
+        }
+        posAttr.needsUpdate = true;
+      };
+
+      const stopById = new Map<string, WorldDioramaStop>();
+      for (const s of displayStops) stopById.set(s.id, s);
+
+      const getBiboSpotForStop = (stopId: string): THREE.Vector3 | null => {
+        const islandEntry = floatingIslands.find((f) => f.stop?.id === stopId);
+        if (islandEntry) {
+          return new THREE.Vector3(
+            islandEntry.group.position.x,
+            islandEntry.group.position.y + biboPadOffsetY,
+            islandEntry.group.position.z,
+          );
+        }
+        const p = islandPositions.get(stopId);
+        return p ? new THREE.Vector3(p.x, p.y + biboPadOffsetY, p.z) : null;
+      };
+
+      interface BiboHopState {
+        curve: THREE.QuadraticBezierCurve3;
+        startTime: number;
+        duration: number;
+        targetStopId: string;
+        celebrateOnLand: boolean;
+        facingYaw: number;
+      }
+      let biboHopAnim: BiboHopState | null = null;
+      let currentBiboStopId = displayStops[activeIdx]?.id ?? displayStops[0]?.id ?? "placeholder";
+
+      const setBiboAtStopImmediate = (stopId: string, showHighlight = false) => {
+        const spot = getBiboSpotForStop(stopId);
+        if (!spot) return;
+        biboHolder.position.copy(spot);
+        biboHolder.rotation.y = 0;
+        biboVisualGroup.scale.set(1, 1, 1);
+        biboHighlightRing.visible = showHighlight;
+        currentBiboStopId = stopId;
+        biboHopAnim = null;
+      };
 
       // Camera framing & interaction
       cameraStateRef.current.islandPositions = islandPositions;
@@ -931,77 +1070,12 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
       let lastX = 0;
       let lastY = 0;
       let hoveredId: string | null = null;
+      const activePointers = new Map<number, { x: number; y: number }>();
+      let prevPinchDistance: number | null = null;
 
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
       const projVec = new THREE.Vector3();
-
-      const updatePointer = (e: PointerEvent) => {
-        const rect = renderer.domElement.getBoundingClientRect();
-        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      };
-
-      const onPointerDown = (e: PointerEvent) => {
-        isDragging = true;
-        draggedDistance = 0;
-        lastX = e.clientX;
-        lastY = e.clientY;
-      };
-
-      const onPointerMove = (e: PointerEvent) => {
-        updatePointer(e);
-        if (isDragging) {
-          const dx = e.clientX - lastX;
-          const dy = e.clientY - lastY;
-          draggedDistance += Math.abs(dx) + Math.abs(dy);
-          cameraStateRef.current.targetYaw -= dx * 0.0065;
-          cameraStateRef.current.targetPitch = Math.max(
-            0.22,
-            Math.min(1.05, cameraStateRef.current.targetPitch + dy * 0.0055),
-          );
-          lastX = e.clientX;
-          lastY = e.clientY;
-          return;
-        }
-
-        raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(clickableMeshes, false);
-        const hitStop = hits[0]?.object?.userData?.stop as WorldDioramaStop | undefined;
-        hoveredId = hitStop?.id ?? null;
-        renderer.domElement.style.cursor = hitStop ? "pointer" : "grab";
-      };
-
-      const onPointerUp = (e: PointerEvent) => {
-        const wasClick = draggedDistance < 8;
-        isDragging = false;
-        if (!wasClick) return;
-
-        updatePointer(e);
-        raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(clickableMeshes, false);
-        const hitStop = hits[0]?.object?.userData?.stop as WorldDioramaStop | undefined;
-        if (hitStop && hitStop.id !== "placeholder") {
-          const alreadySelected = selectedIdRef.current === hitStop.id;
-          onSelectRef.current(hitStop);
-          if (hitStop.status === "locked") {
-            playRef.current("wrong");
-          } else if (alreadySelected) {
-            playRef.current("unlock");
-            onLaunchRef.current(hitStop);
-          } else {
-            playRef.current("pop");
-          }
-        }
-      };
-
-      const onWheel = (e: WheelEvent) => {
-        e.preventDefault();
-        cameraStateRef.current.targetDistance = Math.max(
-          8,
-          Math.min(22, cameraStateRef.current.targetDistance + e.deltaY * 0.008),
-        );
-      };
 
       const updateCalloutPosition = () => {
         const el = calloutRef.current;
@@ -1030,11 +1104,6 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
         el.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) translate(-50%, -100%)`;
       };
 
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let isVisible = true;
-      let rafId = 0;
-      const startTime = performance.now();
-
       const updateCameraMatrices = (lerpFactor: number) => {
         const cs = cameraStateRef.current;
         yaw += (cs.targetYaw - yaw) * lerpFactor;
@@ -1048,48 +1117,362 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
         camera.lookAt(lookAt);
       };
 
+      const renderOnce = () => {
+        if (disposed) return;
+        updateCameraMatrices(1);
+        renderer.render(scene, camera);
+        updateCalloutPosition();
+      };
+
+      const moveBiboToStop = (stopId: string, celebrate = false) => {
+        const targetStop = stopById.get(stopId);
+        if (!targetStop || targetStop.status === "locked") return;
+        const endSpot = getBiboSpotForStop(stopId);
+        if (!endSpot) return;
+
+        if (reducedMotion) {
+          setBiboAtStopImmediate(stopId, true);
+          renderOnce();
+          return;
+        }
+
+        if (stopId === currentBiboStopId && !biboHopAnim) {
+          if (celebrate) triggerCelebrationBurst(endSpot);
+          return;
+        }
+
+        const startSpot = biboHolder.position.clone();
+        const midSpot = startSpot.clone().lerp(endSpot, 0.5);
+        const hopHeight = Math.max(1.85, startSpot.distanceTo(endSpot) * 0.42);
+        midSpot.y = Math.max(startSpot.y, endSpot.y) + hopHeight;
+
+        const facingYaw = Math.atan2(endSpot.x - startSpot.x, endSpot.z - startSpot.z);
+        biboHighlightRing.visible = false;
+        biboHopAnim = {
+          curve: new THREE.QuadraticBezierCurve3(startSpot, midSpot, endSpot),
+          startTime: performance.now(),
+          duration: 720,
+          targetStopId: stopId,
+          celebrateOnLand: celebrate || stopId !== currentBiboStopId,
+          facingYaw,
+        };
+        currentBiboStopId = stopId;
+      };
+
+      cameraStateRef.current.requestRender = renderOnce;
+      cameraStateRef.current.moveBiboToStop = moveBiboToStop;
+
+      // Detect newly unlocked chapter via localStorage so Bibo hops across stepping stones on arrival
+      const latestUnlockedStop =
+        displayStops.find((s) => s.status === "available") ??
+        [...displayStops].reverse().find((s) => s.status === "completed") ??
+        displayStops[activeIdx] ??
+        displayStops[0];
+
+      const unlockStorageKey = `crj:last-unlocked-stop:${themeKey}`;
+      let prevUnlockedStopId: string | null = null;
+      try {
+        prevUnlockedStopId = window.localStorage.getItem(unlockStorageKey);
+        if (latestUnlockedStop && latestUnlockedStop.id !== "placeholder") {
+          window.localStorage.setItem(unlockStorageKey, latestUnlockedStop.id);
+        }
+      } catch {
+        // Ignore storage errors in restricted environments
+      }
+
+      if (
+        prevUnlockedStopId &&
+        latestUnlockedStop &&
+        prevUnlockedStopId !== latestUnlockedStop.id &&
+        stopById.has(prevUnlockedStopId)
+      ) {
+        setBiboAtStopImmediate(prevUnlockedStopId, false);
+        if (reducedMotion) {
+          setBiboAtStopImmediate(latestUnlockedStop.id, true);
+        } else {
+          window.setTimeout(() => {
+            if (!disposed) {
+              moveBiboToStop(latestUnlockedStop.id, true);
+            }
+          }, 260);
+        }
+      } else {
+        setBiboAtStopImmediate(currentBiboStopId, false);
+      }
+
+      // Load Sculta 3D Bibo inside biboVisualGroup so it hops smoothly with biboHolder
+      const loader = new GLTFLoader();
+      loader.load(
+        "/models/bibo-robot.glb",
+        (gltf) => {
+          if (disposed) {
+            disposeSceneTree(gltf.scene);
+            return;
+          }
+          if (blockyBiboRef) {
+            biboVisualGroup.remove(blockyBiboRef);
+            disposeSceneTree(blockyBiboRef);
+            blockyBiboRef = null;
+          }
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 1.68 / maxDim;
+          model.scale.setScalar(scale);
+          const minScaledY = box.min.y * scale;
+          const center = box.getCenter(new THREE.Vector3()).multiplyScalar(scale);
+          model.position.set(-center.x, -minScaledY, -center.z);
+          model.traverse((obj) => {
+            if (obj instanceof THREE.Mesh) {
+              obj.castShadow = true;
+              obj.receiveShadow = true;
+            }
+          });
+          biboVisualGroup.add(model);
+          loadedBiboModel = model;
+          if (reducedMotion) renderOnce();
+        },
+        undefined,
+        () => {
+          // Keep blocky Bibo fallback
+        },
+      );
+
+      const getPinchDistance = (): number | null => {
+        if (activePointers.size !== 2) return null;
+        const pts = Array.from(activePointers.values());
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      };
+
+      const updatePointer = (e: PointerEvent) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      };
+
+      const onPointerDown = (e: PointerEvent) => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          isDragging = false;
+          draggedDistance = 999;
+          prevPinchDistance = getPinchDistance();
+          return;
+        }
+        if (activePointers.size === 1) {
+          isDragging = true;
+          draggedDistance = 0;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        }
+      };
+
+      const onPointerMove = (e: PointerEvent) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        // Two-finger pinch-to-zoom on touch screens
+        if (activePointers.size === 2) {
+          const pinchDist = getPinchDistance();
+          if (pinchDist !== null && prevPinchDistance !== null) {
+            const delta = pinchDist - prevPinchDistance;
+            cameraStateRef.current.targetDistance = Math.max(
+              8,
+              Math.min(22, cameraStateRef.current.targetDistance - delta * 0.032),
+            );
+            if (reducedMotion) renderOnce();
+          }
+          prevPinchDistance = pinchDist;
+          return;
+        }
+
+        updatePointer(e);
+        if (isDragging && activePointers.size <= 1) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          draggedDistance += Math.abs(dx) + Math.abs(dy);
+          cameraStateRef.current.targetYaw -= dx * 0.0065;
+          cameraStateRef.current.targetPitch = Math.max(
+            0.22,
+            Math.min(1.05, cameraStateRef.current.targetPitch + dy * 0.0055),
+          );
+          lastX = e.clientX;
+          lastY = e.clientY;
+          if (reducedMotion) renderOnce();
+          return;
+        }
+
+        if (!reducedMotion) {
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(clickableMeshes, false);
+          const hitStop = hits[0]?.object?.userData?.stop as WorldDioramaStop | undefined;
+          hoveredId = hitStop?.id ?? null;
+          renderer.domElement.style.cursor = hitStop ? "pointer" : "grab";
+        }
+      };
+
+      const onPointerUp = (e: PointerEvent) => {
+        const hadMultiple = activePointers.size > 1;
+        activePointers.delete(e.pointerId);
+        prevPinchDistance = null;
+
+        if (activePointers.size === 1) {
+          const remaining = Array.from(activePointers.values())[0];
+          lastX = remaining.x;
+          lastY = remaining.y;
+          isDragging = true;
+          draggedDistance = 999;
+          return;
+        }
+
+        const wasClick = !hadMultiple && draggedDistance < 8;
+        isDragging = false;
+        if (!wasClick) return;
+
+        updatePointer(e);
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        const hitStop = hits[0]?.object?.userData?.stop as WorldDioramaStop | undefined;
+        if (hitStop && hitStop.id !== "placeholder") {
+          const alreadySelected = selectedIdRef.current === hitStop.id;
+          onSelectRef.current(hitStop);
+          if (hitStop.status === "locked") {
+            playRef.current("wrong");
+          } else {
+            moveBiboToStop(hitStop.id, false);
+            if (alreadySelected) {
+              playRef.current("unlock");
+              onLaunchRef.current(hitStop);
+            } else {
+              playRef.current("pop");
+            }
+          }
+          if (reducedMotion) renderOnce();
+        }
+      };
+
+      const onPointerCancel = (e: PointerEvent) => {
+        activePointers.delete(e.pointerId);
+        prevPinchDistance = null;
+        if (activePointers.size === 0) {
+          isDragging = false;
+        }
+      };
+
+      const onWheel = (e: WheelEvent) => {
+        e.preventDefault();
+        cameraStateRef.current.targetDistance = Math.max(
+          8,
+          Math.min(22, cameraStateRef.current.targetDistance + e.deltaY * 0.008),
+        );
+        if (reducedMotion) renderOnce();
+      };
+
+      let isVisible = true;
+      let rafId = 0;
+      const startTime = performance.now();
+      let lastFrameTime = startTime;
+
       const animate = (now: number) => {
-        if (disposed || !isVisible || document.hidden) {
+        if (disposed || !isVisible || document.hidden || reducedMotion) {
           rafId = 0;
           return;
         }
         rafId = requestAnimationFrame(animate);
         const t = (now - startTime) * 0.001;
+        const dt = Math.min((now - lastFrameTime) * 0.001, 0.05);
+        lastFrameTime = now;
 
-        updateCameraMatrices(reducedMotion ? 0.25 : 0.09);
+        updateCameraMatrices(0.09);
 
-        if (!reducedMotion) {
-          for (const item of floatingIslands) {
-            const hoverLift = item.stop && hoveredId === item.stop.id ? 0.28 : 0;
-            const bob = Math.sin(t * 1.6 + item.phase) * 0.1;
-            item.group.position.y += (item.baseY + bob + hoverLift - item.group.position.y) * 0.12;
+        for (const item of floatingIslands) {
+          const hoverLift = item.stop && hoveredId === item.stop.id ? 0.28 : 0;
+          const bob = Math.sin(t * 1.6 + item.phase) * 0.1;
+          item.group.position.y += (item.baseY + bob + hoverLift - item.group.position.y) * 0.12;
+        }
+        for (const step of obbySteps) {
+          step.mesh.position.y = step.baseY + Math.sin(t * 2.8 + step.phase) * 0.12;
+        }
+        for (const st of spinningStars) {
+          st.rotation.y = t * 1.5;
+        }
+        for (const ring of pulsingRings) {
+          const s = 1 + Math.sin(t * 3.2) * 0.06;
+          ring.scale.set(s, s, 1);
+          ring.rotation.z = t * 0.8;
+        }
+        for (const b of spinningBlades) {
+          b.rotation.z = -t * 1.6;
+        }
+        for (const pet of petCubes) {
+          pet.group.position.x = pet.center.x + Math.cos(t * 0.8 + pet.phase) * pet.radius;
+          pet.group.position.z = pet.center.z + Math.sin(t * 0.8 + pet.phase) * pet.radius * 0.65;
+          pet.group.position.y = pet.center.y + Math.abs(Math.sin(t * 3.2 + pet.phase)) * 0.35;
+          pet.group.rotation.y = -t * 0.8 - pet.phase;
+        }
+        for (const c of clouds) {
+          c.group.position.x = c.baseX + Math.sin(t * c.speed + c.phase) * 1.3;
+        }
+
+        // Bibo stepping-stone arc hop or gentle idle bob on current island
+        if (biboHopAnim) {
+          const elapsed = now - biboHopAnim.startTime;
+          const rawP = Math.min(1, elapsed / biboHopAnim.duration);
+          const eased = 1 - Math.pow(1 - rawP, 3);
+          biboHopAnim.curve.getPoint(eased, biboHolder.position);
+          const arcStretch = Math.sin(rawP * Math.PI);
+          biboVisualGroup.scale.set(
+            1 - arcStretch * 0.08,
+            1 + arcStretch * 0.16,
+            1 - arcStretch * 0.08,
+          );
+          biboHolder.rotation.y = biboHopAnim.facingYaw * (1 - rawP);
+
+          if (rawP >= 1) {
+            const landedSpot = getBiboSpotForStop(biboHopAnim.targetStopId);
+            if (landedSpot) {
+              biboHolder.position.copy(landedSpot);
+              if (biboHopAnim.celebrateOnLand) {
+                triggerCelebrationBurst(landedSpot);
+              }
+            }
+            biboVisualGroup.scale.set(1, 1, 1);
+            biboHolder.rotation.y = 0;
+            biboHopAnim = null;
           }
-          for (const step of obbySteps) {
-            step.mesh.position.y = step.baseY + Math.sin(t * 2.8 + step.phase) * 0.12;
-          }
-          for (const st of spinningStars) {
-            st.rotation.y = t * 1.5;
-          }
-          for (const ring of pulsingRings) {
-            const s = 1 + Math.sin(t * 3.2) * 0.06;
-            ring.scale.set(s, s, 1);
-            ring.rotation.z = t * 0.8;
-          }
-          for (const b of spinningBlades) {
-            b.rotation.z = -t * 1.6;
-          }
-          for (const pet of petCubes) {
-            pet.group.position.x = pet.center.x + Math.cos(t * 0.8 + pet.phase) * pet.radius;
-            pet.group.position.z = pet.center.z + Math.sin(t * 0.8 + pet.phase) * pet.radius * 0.65;
-            pet.group.position.y = pet.center.y + Math.abs(Math.sin(t * 3.2 + pet.phase)) * 0.35;
-            pet.group.rotation.y = -t * 0.8 - pet.phase;
-          }
-          for (const c of clouds) {
-            c.group.position.x = c.baseX + Math.sin(t * c.speed + c.phase) * 1.3;
+        } else {
+          const idleSpot = getBiboSpotForStop(currentBiboStopId);
+          if (idleSpot) {
+            biboHolder.position.copy(idleSpot);
           }
           const bibo = loadedBiboModel ?? blockyBiboRef;
           if (bibo) {
             bibo.rotation.y = Math.sin(t * 1.2) * 0.35;
+          }
+        }
+
+        // Update celebratory particle burst
+        if (burstAge >= 0) {
+          burstAge += dt;
+          if (burstAge >= burstDuration) {
+            burstAge = -1;
+            burstPoints.visible = false;
+            burstMat.opacity = 0;
+          } else {
+            const posAttr = burstGeo.getAttribute("position") as THREE.BufferAttribute;
+            for (let i = 0; i < burstCount; i += 1) {
+              const vel = burstVelocities[i];
+              vel.y -= 6.5 * dt;
+              posAttr.setXYZ(
+                i,
+                posAttr.getX(i) + vel.x * dt,
+                posAttr.getY(i) + vel.y * dt,
+                posAttr.getZ(i) + vel.z * dt,
+              );
+            }
+            posAttr.needsUpdate = true;
+            burstMat.opacity = Math.max(0, 1 - burstAge / burstDuration);
           }
         }
 
@@ -1098,7 +1481,8 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
       };
 
       const startLoop = () => {
-        if (disposed || rafId || !isVisible || document.hidden) return;
+        if (disposed || reducedMotion || rafId || !isVisible || document.hidden) return;
+        lastFrameTime = performance.now();
         rafId = requestAnimationFrame(animate);
       };
 
@@ -1111,14 +1495,19 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
 
       const onVisibility = () => {
         if (document.hidden) stopLoop();
+        else if (reducedMotion) renderOnce();
         else startLoop();
       };
 
       const io = new IntersectionObserver(
         (entries) => {
           isVisible = entries[0]?.isIntersecting ?? true;
-          if (isVisible) startLoop();
-          else stopLoop();
+          if (isVisible) {
+            if (reducedMotion) renderOnce();
+            else startLoop();
+          } else {
+            stopLoop();
+          }
         },
         { threshold: 0.05 },
       );
@@ -1128,13 +1517,14 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
       renderer.domElement.addEventListener("pointerdown", onPointerDown);
       renderer.domElement.addEventListener("pointermove", onPointerMove);
       renderer.domElement.addEventListener("pointerup", onPointerUp);
+      renderer.domElement.addEventListener("pointercancel", onPointerCancel);
       renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
       document.addEventListener("visibilitychange", onVisibility);
 
-      updateCameraMatrices(1);
-      renderer.render(scene, camera);
-      updateCalloutPosition();
-      startLoop();
+      renderOnce();
+      if (!reducedMotion) {
+        startLoop();
+      }
 
       const onResize = () => {
         if (disposed || !container) return;
@@ -1144,8 +1534,7 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        renderer.render(scene, camera);
-        updateCalloutPosition();
+        renderOnce();
       };
       window.addEventListener("resize", onResize);
 
@@ -1158,6 +1547,7 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
         renderer.domElement.removeEventListener("pointerdown", onPointerDown);
         renderer.domElement.removeEventListener("pointermove", onPointerMove);
         renderer.domElement.removeEventListener("pointerup", onPointerUp);
+        renderer.domElement.removeEventListener("pointercancel", onPointerCancel);
         renderer.domElement.removeEventListener("wheel", onWheel);
         disposeSceneTree(scene);
         renderer.dispose();

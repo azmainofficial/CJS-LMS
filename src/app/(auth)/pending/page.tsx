@@ -52,7 +52,10 @@ export default async function PendingPage() {
 
         <Link
           href="/sign-in"
-          className={cn(buttonVariants({ size: "lg" }), "mt-6 h-10 rounded-full px-5")}
+          className={cn(
+            buttonVariants({ size: "lg" }),
+            "mt-6 h-11 rounded-full bg-[#006E5E] px-5 font-bold text-white hover:bg-[#00594C]",
+          )}
         >
           <ArrowLeft aria-hidden className="size-4" />
           {t("backToSignIn")}
