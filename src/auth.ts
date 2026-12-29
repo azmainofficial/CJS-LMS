@@ -11,6 +11,7 @@ import {
   users,
   verificationTokens,
 } from "@/db/schema";
+import { resolveAuthSecret } from "@/lib/auth-secret";
 import { normalizeEmail } from "@/lib/email";
 
 /**
@@ -32,7 +33,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
 
   return {
     ...authConfig,
-    secret: process.env.AUTH_SECRET || process.env.SUPABASE_JWT_SECRET,
+    // Fail closed in production; never reuse SUPABASE_JWT_SECRET for Auth.js.
+    secret: resolveAuthSecret(),
     trustHost: true,
     adapter: DrizzleAdapter(getDb(), {
       usersTable: users,

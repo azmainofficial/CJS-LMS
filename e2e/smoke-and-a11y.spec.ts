@@ -110,4 +110,58 @@ test.describe("Sign-in, bilingual toggle, RBAC redirects & WCAG AA", () => {
     expect(seriousViolations).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
+
+  test("CSP is nonce-based per request, signs scripts, and never allows unsafe-inline scripts", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+
+    const firstResponse = await page.goto("/sign-in", { waitUntil: "networkidle" });
+    expect(firstResponse).not.toBeNull();
+    const firstCsp = firstResponse!.headers()["content-security-policy"] ?? "";
+    const firstNonce = firstCsp.match(/'nonce-([^']+)'/)?.[1];
+    expect(firstNonce).toBeTruthy();
+
+    const scriptSrc = firstCsp
+      .split("; ")
+      .find((directive) => directive.startsWith("script-src "));
+    expect(scriptSrc).toContain(`'nonce-${firstNonce!}'`);
+    expect(scriptSrc).toContain("'strict-dynamic'");
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    expect(firstCsp).toContain("frame-ancestors 'none'");
+    expect(firstCsp).toContain("object-src 'none'");
+
+    // Only ONE CSP policy (no conflict between static next.config headers and proxy nonce policy)
+    expect(firstCsp.match(/default-src/g) ?? []).toHaveLength(1);
+    expect(firstCsp.match(/script-src/g) ?? []).toHaveLength(1);
+
+    // Every inline script carries the per-request nonce (hydration stays intact)
+    const inlineScripts = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("script"))
+        .filter((s) => !s.getAttribute("src"))
+        .map((s) => ({ nonce: s.nonce })),
+    );
+    expect(inlineScripts.length).toBeGreaterThan(0);
+    for (const script of inlineScripts) {
+      expect(script.nonce).toBe(firstNonce);
+    }
+
+    // Repeated requests receive fresh nonces (never a reused policy)
+    const secondResponse = await page.reload({ waitUntil: "networkidle" });
+    const secondCsp = secondResponse!.headers()["content-security-policy"] ?? "";
+    const secondNonce = secondCsp.match(/'nonce-([^']+)'/)?.[1];
+    expect(secondNonce).toBeTruthy();
+    expect(secondNonce).not.toBe(firstNonce);
+
+    // Optimistic redirect responses also carry CSP
+    const redirectResponse = await page.request.get("/student", { maxRedirects: 0 });
+    expect(redirectResponse.status()).toBe(307);
+    expect(redirectResponse.headers()["location"]).toContain("/sign-in");
+    expect(redirectResponse.headers()["content-security-policy"]).toContain("nonce-");
+
+    expect(consoleErrors).toEqual([]);
+  });
 });

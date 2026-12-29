@@ -55,6 +55,7 @@ vi.mock("@/lib/supabase-storage", () => ({
 import { GET as runStorageCleanupCron } from "@/app/api/cron/storage-cleanup/route";
 import { purchaseAvatarItem } from "@/server/actions/economy";
 import { saveMissionStep } from "@/server/actions/missions";
+import { awardBadge } from "@/server/actions/rewards";
 import { resetUserPassword } from "@/server/actions/users";
 
 describe("P2 PGlite integration tests — critical backend & security invariants", () => {
@@ -550,5 +551,139 @@ describe("P2 PGlite integration tests — critical backend & security invariants
       if (prevSecret === undefined) delete process.env.CRON_SECRET;
       else process.env.CRON_SECRET = prevSecret;
     }
+  });
+
+  it("awardBadge is student-only, teacher batch-scoped, category-restricted, and idempotent", async () => {
+    const { db } = harness;
+    const [teacherA, teacherB, admin, student, otherTeacher] = await db
+      .insert(schema.users)
+      .values([
+        { email: "award-t1@test.local", name: "Teacher A", role: "teacher", isActive: true },
+        { email: "award-t2@test.local", name: "Teacher B", role: "teacher", isActive: true },
+        { email: "award-admin@test.local", name: "Admin", role: "admin", isActive: true },
+        { email: "award-student@test.local", name: "Student", role: "student", isActive: true },
+        { email: "award-other-t@test.local", name: "Teacher C", role: "teacher", isActive: true },
+      ])
+      .returning();
+
+    const [course] = await db
+      .insert(schema.courses)
+      .values({
+        slug: "award-course",
+        titleEn: "Award Course",
+        titleBn: "অ্যাওয়ার্ড কোর্স",
+        regionNameEn: "Bot Valley",
+        regionNameBn: "বট ভ্যালি",
+        themeKey: "valley",
+      })
+      .returning();
+
+    const [batchA] = await db
+      .insert(schema.batches)
+      .values({ courseId: course.id, name: "Batch A", teacherId: teacherA.id })
+      .returning();
+    const [batchB] = await db
+      .insert(schema.batches)
+      .values({ courseId: course.id, name: "Batch B", teacherId: teacherB.id })
+      .returning();
+
+    // Active enrollment with teacher A; soft-removed enrollment with teacher B.
+    await db.insert(schema.enrollments).values([
+      { studentId: student.id, batchId: batchA.id },
+      { studentId: student.id, batchId: batchB.id, removedAt: new Date() },
+    ]);
+
+    const [teacherBadge, milestoneBadge] = await db
+      .insert(schema.badges)
+      .values([
+        {
+          code: "award-teacher-badge",
+          category: "teacher",
+          titleEn: "Teacher Award",
+          titleBn: "শিক্ষক পুরস্কার",
+          iconKey: "star",
+          isActive: true,
+        },
+        {
+          code: "award-milestone-badge",
+          category: "milestone",
+          titleEn: "Milestone Award",
+          titleBn: "মাইলস্টোন পুরস্কার",
+          iconKey: "trophy",
+          isActive: true,
+        },
+      ])
+      .returning();
+
+    const asActor = (user: typeof teacherA) => {
+      mocks.currentUser = {
+        id: user.id,
+        email: user.email,
+        name: user.name ?? "Actor",
+        role: user.role as "admin" | "teacher" | "student",
+        xp: 0,
+        coins: 0,
+        isActive: true,
+      };
+    };
+
+    // 1. Students can never invoke awardBadge (requireRole rejects).
+    asActor(student);
+    await expect(
+      awardBadge({ studentId: student.id, badgeId: teacherBadge.id }),
+    ).rejects.toThrow("FORBIDDEN");
+
+    // 2. Target must be a student — awarding a teacher account is forbidden.
+    asActor(admin);
+    expect(
+      await awardBadge({ studentId: otherTeacher.id, badgeId: milestoneBadge.id }),
+    ).toEqual({ ok: false, error: "forbidden" });
+
+    // 3. Teacher B has no active shared batch (enrollment soft-removed) -> forbidden.
+    asActor(teacherB);
+    expect(
+      await awardBadge({ studentId: student.id, badgeId: teacherBadge.id }),
+    ).toEqual({ ok: false, error: "forbidden" });
+
+    // 4. Teacher A shares an active batch but cannot award a milestone badge.
+    asActor(teacherA);
+    expect(
+      await awardBadge({ studentId: student.id, badgeId: milestoneBadge.id }),
+    ).toEqual({ ok: false, error: "badgeNotFound" });
+
+    // 5. Teacher A awards a teacher-category badge to the enrolled student.
+    expect(
+      await awardBadge({ studentId: student.id, badgeId: teacherBadge.id, note: "Great work" }),
+    ).toEqual({ ok: true, alreadyHadBadge: false });
+
+    // 6. Repeat award is idempotent (no duplicate row or notification).
+    expect(
+      await awardBadge({ studentId: student.id, badgeId: teacherBadge.id }),
+    ).toEqual({ ok: true, alreadyHadBadge: true });
+
+    const badgeRows = await db
+      .select()
+      .from(schema.studentBadges)
+      .where(eq(schema.studentBadges.studentId, student.id));
+    expect(badgeRows.map((r) => r.badgeId)).toEqual([teacherBadge.id]);
+
+    const notes = await db
+      .select()
+      .from(schema.notifications)
+      .where(eq(schema.notifications.userId, student.id));
+    expect(notes).toHaveLength(1);
+    expect(notes[0]?.type).toBe("badge_awarded");
+
+    const audits = await db
+      .select()
+      .from(schema.auditLog)
+      .where(eq(schema.auditLog.entityId, badgeRows[0]!.id));
+    expect(audits.filter((a) => a.action === "reward.award_badge")).toHaveLength(1);
+
+    // 7. Admin may award active milestone badges to students.
+    asActor(admin);
+    expect(
+      await awardBadge({ studentId: student.id, badgeId: milestoneBadge.id }),
+    ).toEqual({ ok: true, alreadyHadBadge: false });
   });
 });
