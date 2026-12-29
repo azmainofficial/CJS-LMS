@@ -241,13 +241,13 @@ export function AvatarPicker({
   const isDarkBackdrop = config.backdrop === "space" || config.backdrop === "circuit";
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[368px_1fr]">
+    <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[368px_minmax(0,1fr)]">
       <ConfettiBurst trigger={confettiTrigger} />
 
       {/* =====================================================================
           LEFT COLUMN: OG ROBLOX 3D TURNTABLE DRESSING STUDIO
          ===================================================================== */}
-      <aside className="rbx-panel sticky top-22 overflow-hidden rounded-3xl">
+      <aside className="rbx-panel sticky top-22 min-w-0 overflow-hidden rounded-3xl">
         {/* Dynamic Studio Backdrop Window */}
         <div
           className={`relative overflow-hidden bg-gradient-to-b ${stageBackdrop.stageClass} px-4 pt-3.5 pb-4 transition-colors duration-300`}
@@ -303,7 +303,7 @@ export function AvatarPicker({
                   aria-pressed={previewMode === "3d"}
                   className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-black transition ${
                     previewMode === "3d"
-                      ? "bg-[#00A2FF] text-white shadow-xs"
+                      ? "bg-[#0068B8] text-white shadow-xs"
                       : "text-[#47648A] hover:text-[#0F274A]"
                   }`}
                 >
@@ -319,7 +319,7 @@ export function AvatarPicker({
                   aria-pressed={previewMode === "2d"}
                   className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-black transition ${
                     previewMode === "2d"
-                      ? "bg-[#00A2FF] text-white shadow-xs"
+                      ? "bg-[#0068B8] text-white shadow-xs"
                       : "text-[#47648A] hover:text-[#0F274A]"
                   }`}
                 >
@@ -408,7 +408,7 @@ export function AvatarPicker({
                 className="border-2 border-[#00A2FF] bg-white"
               />
               <div className="min-w-0">
-                <p className="text-[10px] font-black tracking-wider text-[#008AE6] uppercase">
+                <p className="text-[10px] font-black tracking-wider text-[#0062A8] uppercase">
                   {t("playerCardLabel")}
                 </p>
                 <p className="truncate text-xs font-black text-[#0F274A]">
@@ -497,7 +497,7 @@ export function AvatarPicker({
       {/* =====================================================================
           RIGHT COLUMN: PRESETS + 6-TAB OG ROBLOX WARDROBE LOCKER
          ===================================================================== */}
-      <div className="rbx-panel space-y-5 rounded-3xl p-4 sm:p-6">
+      <div className="rbx-panel min-w-0 space-y-5 rounded-3xl p-4 sm:p-6">
         {/* 1-Click Starter Character Presets */}
         <section className="space-y-2.5">
           <div className="flex items-center gap-2">
@@ -603,7 +603,7 @@ export function AvatarPicker({
                         aria-hidden
                         className="size-5 rounded-full border-2 border-white/45 bg-white/25 shadow-inner"
                       />
-                      <span className="mt-0.5 rounded bg-black/35 px-1.5 text-[9px] font-black text-white">
+                      <span className="mt-0.5 rounded bg-black/70 px-1.5 text-[9px] font-black text-white">
                         {t(`skins.${skin}`)}
                       </span>
                       {!unlocked ? (

@@ -48,7 +48,10 @@
 }
 
 /* Creative Juniors Official Brand Palette
-   Teal #009B85 | Royal Purple #7C2A90 | Berry Pink #EC1D5A | Tangerine #F6921E | Gold #FBB03B */
+   Teal #009B85 (AA text/button shade #007A68) | Royal Purple #7C2A90 | Berry Pink #EC1D5A
+   Tangerine #F6921E | Gold #FBB03B
+   Interactive tokens use AA-safe shades so white-on-primary and primary-on-tint
+   meet WCAG 2.1 AA (>= 4.5:1) while preserving the brand hue. */
 :root {
     --background: #f5f9ff;
     --foreground: #1b1f3b;
@@ -56,7 +59,7 @@
     --card-foreground: #1b1f3b;
     --popover: #ffffff;
     --popover-foreground: #1b1f3b;
-    --primary: #009b85;
+    --primary: #007a68;
     --primary-foreground: #ffffff;
     --secondary: #f3e8ff;
     --secondary-foreground: #581a68;
@@ -64,10 +67,10 @@
     --muted-foreground: #525b7a;
     --accent: #fff3e0;
     --accent-foreground: #9a4f06;
-    --destructive: #ec1d5a;
+    --destructive: #c21242;
     --border: #dce7f7;
     --input: #d6e2f5;
-    --ring: #009b85;
+    --ring: #007a68;
     --chart-1: #009b85;
     --chart-2: #7c2a90;
     --chart-3: #f6921e;
@@ -76,12 +79,12 @@
     --radius: 1rem;
     --sidebar: #ffffff;
     --sidebar-foreground: #1b1f3b;
-    --sidebar-primary: #009b85;
+    --sidebar-primary: #007a68;
     --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: #eef4fc;
     --sidebar-accent-foreground: #1b1f3b;
     --sidebar-border: #dce7f7;
-    --sidebar-ring: #009b85;
+    --sidebar-ring: #007a68;
 }
 
 @layer base {

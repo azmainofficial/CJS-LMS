@@ -144,7 +144,7 @@ export default async function TeacherHomePage() {
       {/* Executive Welcome Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-[#009B85] uppercase">
+          <p className="text-xs font-semibold tracking-wider text-[#007A68] uppercase">
             {t("eyebrow")}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -155,7 +155,7 @@ export default async function TeacherHomePage() {
         {visibleCourses[0] ? (
           <Link
             href={`/teacher/courses/${visibleCourses[0].id}/missions/new`}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#009B85] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#008270] sm:hidden"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#007A68] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#006B5C] sm:hidden"
           >
             <Plus aria-hidden className="size-4" />
             {t("newMission")}
@@ -171,8 +171,8 @@ export default async function TeacherHomePage() {
             <span
               className={`flex size-8 shrink-0 items-center justify-center rounded-xl sm:size-9 ${
                 pendingReviews.length > 0
-                  ? "bg-amber-50 text-amber-600"
-                  : "bg-emerald-50 text-emerald-600"
+                  ? "bg-amber-50 text-amber-700"
+                  : "bg-emerald-50 text-emerald-700"
               }`}
             >
               <ClipboardCheck aria-hidden className="size-4" />
@@ -198,7 +198,7 @@ export default async function TeacherHomePage() {
         <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-500">{t("kpiBatches")}</span>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#009B85] sm:size-9">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#007A68] sm:size-9">
               <Users aria-hidden className="size-4" />
             </span>
           </div>
@@ -216,7 +216,7 @@ export default async function TeacherHomePage() {
           </div>
           <p className="mt-2.5 text-2xl font-bold text-slate-900 sm:mt-3">
             {formatNumber(totalPublishedMissions, locale)}
-            <span className="text-sm font-medium text-slate-400">
+            <span className="text-sm font-medium text-slate-500">
               {" "}
               / {formatNumber(totalMissions, locale)}
             </span>
@@ -245,7 +245,7 @@ export default async function TeacherHomePage() {
 
           {pendingReviews.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <span className="flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
                 <CheckCircle2 aria-hidden className="size-6" />
               </span>
               <p className="mt-3 text-sm font-bold text-slate-900">{t("allCaughtUpTitle")}</p>
@@ -284,7 +284,7 @@ export default async function TeacherHomePage() {
 
                   <Link
                     href={`/teacher/submissions/${item.submissionId}`}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#009B85]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#007A68]"
                   >
                     {t("reviewButton")}
                     <ArrowRight aria-hidden className="size-3.5" />
@@ -299,10 +299,10 @@ export default async function TeacherHomePage() {
         <div className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <Users aria-hidden className="size-4 text-[#009B85]" />
+              <Users aria-hidden className="size-4 text-[#007A68]" />
               {t("activeBatchesHeading")}
             </h2>
-            <span className="text-xs font-semibold text-slate-400">
+            <span className="text-xs font-semibold text-slate-500">
               {formatNumber(batchRows.length, locale)}
             </span>
           </div>
@@ -339,14 +339,14 @@ export default async function TeacherHomePage() {
                     <div className="flex flex-wrap gap-2">
                       <Link
                         href={`/teacher/batches/${batch.id}`}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#009B85] hover:text-[#009B85]"
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#009B85] hover:text-[#007A68]"
                       >
                         {t("classOverview")}
                         <ArrowRight aria-hidden className="size-3.5" />
                       </Link>
                       <Link
                         href={`/teacher/batches/${batch.id}/attendance`}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-[#009B85]/10 hover:text-[#007A68]"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-[#007A68]/10 hover:text-[#007A68]"
                       >
                         <CalendarCheck2 aria-hidden className="size-3.5" />
                         {t("attendance")}
@@ -364,7 +364,7 @@ export default async function TeacherHomePage() {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <BookOpen aria-hidden className="size-4 text-[#009B85]" />
+            <BookOpen aria-hidden className="size-4 text-[#007A68]" />
             {t("coursesHeading")}
           </h2>
         </div>
@@ -377,7 +377,7 @@ export default async function TeacherHomePage() {
             {user.role === "admin" ? (
               <Link
                 href="/admin/courses"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#009B85] px-4 py-2 text-xs font-semibold text-white hover:bg-[#008270]"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#007A68] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B5C]"
               >
                 {t("goToAdminCourses")}
               </Link>
@@ -420,7 +420,7 @@ export default async function TeacherHomePage() {
 
                     <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                       <div
-                        className="h-full rounded-full bg-[#009B85] transition-all"
+                        className="h-full rounded-full bg-[#007A68] transition-all"
                         style={{ width: `${pubPct}%` }}
                       />
                     </div>
@@ -444,7 +444,7 @@ export default async function TeacherHomePage() {
                   <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
                     <Link
                       href={`/teacher/courses/${course.id}/missions`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#009B85] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#008270]"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#007A68] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#006B5C]"
                     >
                       {t("manageMissions")}
                       <ArrowRight aria-hidden className="size-3.5" />

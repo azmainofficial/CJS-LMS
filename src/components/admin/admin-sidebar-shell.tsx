@@ -151,7 +151,7 @@ export function AdminSidebarShell({
       >
         {/* Overview Group */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+          <p className="px-2.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
             {t("overviewGroup")}
           </p>
 
@@ -190,7 +190,7 @@ export function AdminSidebarShell({
 
         {/* People & Access Group */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+          <p className="px-2.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
             {t("peopleGroup")}
           </p>
 
@@ -232,7 +232,7 @@ export function AdminSidebarShell({
               <Users aria-hidden className="size-4 shrink-0" />
               <span>{t("users")}</span>
             </span>
-            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-500">
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-600">
               {formatNumber(activeUsersCount, locale)}
             </span>
           </Link>
@@ -240,7 +240,7 @@ export function AdminSidebarShell({
 
         {/* Curriculum & Classes Group */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+          <p className="px-2.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
             {t("curriculumGroup")}
           </p>
 
@@ -258,7 +258,7 @@ export function AdminSidebarShell({
               <BookOpen aria-hidden className="size-4 shrink-0" />
               <span>{t("courses")}</span>
             </span>
-            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-500">
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-600">
               {formatNumber(coursesCount, locale)}
             </span>
           </Link>
@@ -288,7 +288,7 @@ export function AdminSidebarShell({
                   !{formatNumber(unassignedBatchesCount, locale)}
                 </span>
               ) : null}
-              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-500">
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-600">
                 {formatNumber(batchesCount, locale)}
               </span>
             </span>
@@ -297,7 +297,7 @@ export function AdminSidebarShell({
           {/* Compact Course Quick-Jumps */}
           {courses.length > 0 ? (
             <div className="pt-2">
-              <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+              <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                 {t("quickCoursesGroup")}
               </p>
               <ul className="space-y-0.5">
@@ -316,7 +316,7 @@ export function AdminSidebarShell({
                         }`}
                       >
                         <span className="truncate">{course.title}</span>
-                        <span className="shrink-0 text-[10px] font-semibold text-slate-400">
+                        <span className="shrink-0 text-[10px] font-semibold text-slate-500">
                           {formatNumber(course.batchCount, locale)}
                         </span>
                       </Link>
@@ -330,7 +330,7 @@ export function AdminSidebarShell({
 
         {/* Workspace Switcher */}
         <div className="border-t border-slate-200/80 pt-4">
-          <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+          <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
             {t("switchWorkspaceGroup")}
           </p>
           <Link
@@ -359,7 +359,7 @@ export function AdminSidebarShell({
               type="submit"
               title={t("signOut")}
               aria-label={t("signOut")}
-              className="flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:ring-2 focus-visible:ring-rose-500"
+              className="flex size-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:ring-2 focus-visible:ring-rose-500"
             >
               <LogOut aria-hidden className="size-4" />
             </button>
@@ -456,7 +456,7 @@ export function AdminSidebarShell({
                       className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                         active
                           ? "bg-white text-slate-900 shadow-xs"
-                          : "text-slate-500 hover:text-slate-900"
+                          : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
                       {tCommon(item === "en" ? "english" : "bangla")}
@@ -469,13 +469,13 @@ export function AdminSidebarShell({
         </header>
 
         {/* Main Workspace Canvas */}
-        <main
+        <div
           id="admin-main"
           tabIndex={-1}
           className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8"
         >
           {children}
-        </main>
+        </div>
       </div>
     </div>
   );

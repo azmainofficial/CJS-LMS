@@ -38,7 +38,7 @@ export default async function StudentAvatarPage() {
               <ArrowLeft aria-hidden className="size-3.5 text-[#00A2FF]" />
               {t("backToDashboard")}
             </Link>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[11px] font-black text-[#0077CC] uppercase">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[11px] font-black text-[#0062A8] uppercase">
               <Sparkles aria-hidden className="size-3 text-[#F59E0B]" />
               {t("previewNote")}
             </span>

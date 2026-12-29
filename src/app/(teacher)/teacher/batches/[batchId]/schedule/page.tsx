@@ -69,7 +69,7 @@ export default async function TeacherBatchSchedulePage({ params }: PageProps) {
           {t("backToBatch")}
         </Link>
         <div className="mt-2 flex items-center gap-2.5">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-[#009B85]">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-[#007A68]">
             <CalendarClock aria-hidden className="size-5" />
           </span>
           <div>

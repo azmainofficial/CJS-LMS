@@ -181,7 +181,7 @@ export function AvatarShopClient({
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[10px] font-black text-[#0077CC] uppercase">
+                  <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[10px] font-black text-[#0062A8] uppercase">
                     {t(`categories.${item.category}`)}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF8DB] px-2.5 py-0.5 text-[10px] font-black text-[#B45309]">

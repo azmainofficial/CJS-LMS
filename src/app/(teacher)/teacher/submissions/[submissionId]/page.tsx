@@ -109,7 +109,7 @@ export default async function TeacherReviewSubmissionPage({ params }: PageProps)
           <ArrowLeft aria-hidden className="size-3.5" />
           {t("backToTeacher")}
         </Link>
-        <p className="mt-2 text-xs font-bold text-[#009B85]">
+        <p className="mt-2 text-xs font-bold text-[#007A68]">
           {pick(locale, { en: course.titleEn, bn: course.titleBn })} •{" "}
           {t("chapter", { number: formatNumber(mission.position, locale) })}
         </p>

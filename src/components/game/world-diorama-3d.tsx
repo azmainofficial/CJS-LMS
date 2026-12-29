@@ -1566,6 +1566,7 @@ export const WorldDiorama3D = forwardRef<WorldDioramaHandle, WorldDiorama3DProps
       <div className="relative h-full w-full overflow-hidden">
         <div
           ref={mountRef}
+          role="img"
           className="h-full w-full touch-none select-none"
           aria-label={tMap("controls3dHint")}
         />

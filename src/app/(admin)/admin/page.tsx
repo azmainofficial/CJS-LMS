@@ -265,7 +265,7 @@ export default async function AdminHomePage() {
             </p>
             <p
               className={`mt-1 text-[11px] font-medium ${
-                pendingInvites.length > 0 ? "text-amber-600" : "text-slate-400"
+                pendingInvites.length > 0 ? "text-amber-700" : "text-slate-500"
               }`}
             >
               {t("kpiPendingInvites", { count: formatNumber(pendingInvites.length, locale) })}
@@ -282,7 +282,7 @@ export default async function AdminHomePage() {
             <p className="mt-3 text-2xl font-bold text-slate-900">
               {formatNumber(activeUserRows.length, locale)}
             </p>
-            <p className="mt-1 text-[11px] font-medium text-slate-400">
+            <p className="mt-1 text-[11px] font-medium text-slate-500">
               {t("kpiUserBreakdown", {
                 students: studentCount,
                 studentsFormatted: formatNumber(studentCount, locale),
@@ -302,7 +302,7 @@ export default async function AdminHomePage() {
             <p className="mt-3 text-2xl font-bold text-slate-900">
               {formatNumber(courseRows.length, locale)}
             </p>
-            <p className="mt-1 text-[11px] font-medium text-slate-400">
+            <p className="mt-1 text-[11px] font-medium text-slate-500">
               {t("kpiPublishedMissions", {
                 count: totalPublishedMissions,
                 countFormatted: formatNumber(totalPublishedMissions, locale),
@@ -316,7 +316,7 @@ export default async function AdminHomePage() {
               <span
                 className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${
                   unassignedBatches.length > 0
-                    ? "bg-amber-50 text-amber-600"
+                    ? "bg-amber-50 text-amber-700"
                     : "bg-indigo-50 text-indigo-600"
                 }`}
               >
@@ -328,7 +328,7 @@ export default async function AdminHomePage() {
             </p>
             <p
               className={`mt-1 text-[11px] font-medium ${
-                unassignedBatches.length > 0 ? "text-amber-600" : "text-emerald-600"
+                unassignedBatches.length > 0 ? "text-amber-700" : "text-emerald-700"
               }`}
             >
               {unassignedBatches.length > 0
@@ -342,14 +342,14 @@ export default async function AdminHomePage() {
           <li className="col-span-2 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs sm:col-span-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-500">{t("stats.enrollments")}</span>
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                 <GraduationCap aria-hidden className="size-4" />
               </span>
             </div>
             <p className="mt-3 text-2xl font-bold text-slate-900">
               {formatNumber(enrollmentRows.length, locale)}
             </p>
-            <p className="mt-1 text-[11px] font-medium text-slate-400">
+            <p className="mt-1 text-[11px] font-medium text-slate-500">
               {t("kpiActiveSeats")}
             </p>
           </li>
@@ -377,7 +377,7 @@ export default async function AdminHomePage() {
 
           {attentionTotal === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <span className="flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
                 <CheckCircle2 aria-hidden className="size-6" />
               </span>
               <h3 className="mt-3 text-sm font-bold text-slate-900">{t("allClearTitle")}</h3>
@@ -468,7 +468,7 @@ export default async function AdminHomePage() {
                             <p className="truncate text-[11px] text-slate-500">{entry.email}</p>
                           ) : null}
                         </div>
-                        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-slate-400">
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-slate-500">
                           <Clock aria-hidden className="size-3" />
                           {formatDate(entry.createdAt, locale)}
                         </span>
@@ -483,7 +483,7 @@ export default async function AdminHomePage() {
 
         {/* Right: Quick Management Modules (2x2 Grid) */}
         <div className="space-y-3">
-          <h2 className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
             {t("setupHeading")}
           </h2>
           <ul className="grid gap-3.5 sm:grid-cols-2">
@@ -606,7 +606,7 @@ export default async function AdminHomePage() {
               <Activity aria-hidden className="size-4 text-violet-600" />
               {t("recentActivityHeading")}
             </h2>
-            <span className="text-[11px] font-medium text-slate-400">
+            <span className="text-[11px] font-medium text-slate-500">
               {t("recentActivityLimit")}
             </span>
           </div>
@@ -634,7 +634,7 @@ export default async function AdminHomePage() {
                         {actorLabel}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                    <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                       {formatDate(row.createdAt, locale)}
                     </span>
                   </li>

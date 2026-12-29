@@ -220,7 +220,7 @@ export default async function TeacherBatchInsightsPage({ params }: PageProps) {
             {t("backToBatch")}
           </Link>
           <div className="mt-2 flex items-center gap-2.5">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-[#009B85]">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-[#007A68]">
               <BarChart3 aria-hidden className="size-5" />
             </span>
             <div>
@@ -261,13 +261,13 @@ export default async function TeacherBatchInsightsPage({ params }: PageProps) {
         </div>
         <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
           <p className="text-xs font-semibold text-slate-500">{t("kpiPassRate")}</p>
-          <p className="mt-2 text-2xl font-bold text-emerald-600">
+          <p className="mt-2 text-2xl font-bold text-emerald-700">
             {formatNumber(passRate, locale)}%
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
           <p className="text-xs font-semibold text-slate-500">{t("kpiAvgScore")}</p>
-          <p className="mt-2 text-2xl font-bold text-[#009B85]">
+          <p className="mt-2 text-2xl font-bold text-[#007A68]">
             {formatNumber(avgScore, locale)}%
           </p>
         </div>
@@ -278,7 +278,7 @@ export default async function TeacherBatchInsightsPage({ params }: PageProps) {
         {/* Chapter Completion Funnel */}
         <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
           <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Layers aria-hidden className="size-4 text-[#009B85]" />
+            <Layers aria-hidden className="size-4 text-[#007A68]" />
             {t("funnelHeading")}
           </h2>
 
@@ -309,7 +309,7 @@ export default async function TeacherBatchInsightsPage({ params }: PageProps) {
                     </div>
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                       <div
-                        className="h-full rounded-full bg-[#009B85] transition-all"
+                        className="h-full rounded-full bg-[#007A68] transition-all"
                         style={{ width: `${donePct}%` }}
                       />
                     </div>

@@ -311,6 +311,7 @@ export function StudentWorldClient({
               setViewMode("map");
             }}
             aria-pressed={viewMode === "map"}
+            aria-label={tMap("mapView")}
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-black transition ${
               viewMode === "map"
                 ? "rbx-btn-blue"
@@ -327,6 +328,7 @@ export function StudentWorldClient({
               setViewMode("list");
             }}
             aria-pressed={viewMode === "list"}
+            aria-label={tMap("listView")}
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-black transition ${
               viewMode === "list"
                 ? "rbx-btn-blue"

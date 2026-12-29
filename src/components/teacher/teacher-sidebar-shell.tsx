@@ -131,7 +131,7 @@ export function TeacherSidebarShell({
       >
         {/* Primary Workspace Links */}
         <div className="space-y-1">
-          <p className="px-2.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+          <p className="px-2.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
             {t("workspaceGroup")}
           </p>
 
@@ -174,16 +174,16 @@ export function TeacherSidebarShell({
         {/* My Batches Group */}
         <div className="space-y-1">
           <div className="flex items-center justify-between px-2.5">
-            <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               {t("batchesGroup")}
             </p>
-            <span className="text-[11px] font-semibold text-slate-400">
+            <span className="text-[11px] font-semibold text-slate-500">
               {formatNumber(batches.length, locale)}
             </span>
           </div>
 
           {batches.length === 0 ? (
-            <p className="px-3 py-1.5 text-xs text-slate-400">{t("noBatches")}</p>
+            <p className="px-3 py-1.5 text-xs text-slate-500">{t("noBatches")}</p>
           ) : (
             <ul className="space-y-1">
               {batches.map((batch) => {
@@ -202,10 +202,10 @@ export function TeacherSidebarShell({
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-2">
-                        <Users aria-hidden className="size-3.5 shrink-0 text-slate-400" />
+                        <Users aria-hidden className="size-3.5 shrink-0 text-slate-500" />
                         <span className="truncate">{batch.name}</span>
                       </span>
-                      <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">
+                      <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                         {formatNumber(batch.studentCount, locale)}
                       </span>
                     </Link>
@@ -216,8 +216,8 @@ export function TeacherSidebarShell({
                       aria-label={`${batch.name} — ${t("attendanceTooltip")}`}
                       className={`flex size-8 shrink-0 items-center justify-center rounded-lg transition ${
                         isAttendanceActive
-                          ? "bg-[#009B85] text-white"
-                          : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                          ? "bg-[#007A68] text-white"
+                          : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                       }`}
                     >
                       <CalendarCheck2 aria-hidden className="size-3.5" />
@@ -232,16 +232,16 @@ export function TeacherSidebarShell({
         {/* Courses & Missions Group */}
         <div className="space-y-1">
           <div className="flex items-center justify-between px-2.5">
-            <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               {t("coursesGroup")}
             </p>
-            <span className="text-[11px] font-semibold text-slate-400">
+            <span className="text-[11px] font-semibold text-slate-500">
               {formatNumber(courses.length, locale)}
             </span>
           </div>
 
           {courses.length === 0 ? (
-            <p className="px-3 py-1.5 text-xs text-slate-400">{t("noCourses")}</p>
+            <p className="px-3 py-1.5 text-xs text-slate-500">{t("noCourses")}</p>
           ) : (
             <ul className="space-y-1">
               {courses.map((course) => {
@@ -259,10 +259,10 @@ export function TeacherSidebarShell({
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-2">
-                        <BookOpen aria-hidden className="size-3.5 shrink-0 text-slate-400" />
+                        <BookOpen aria-hidden className="size-3.5 shrink-0 text-slate-500" />
                         <span className="truncate">{course.title}</span>
                       </span>
-                      <span className="shrink-0 text-[10px] font-bold text-slate-400">
+                      <span className="shrink-0 text-[10px] font-bold text-slate-500">
                         {formatNumber(course.publishedMissions, locale)}/
                         {formatNumber(course.totalMissions, locale)}
                       </span>
@@ -272,7 +272,7 @@ export function TeacherSidebarShell({
                       onClick={() => setDrawerOpen(false)}
                       title={t("quickNewMission")}
                       aria-label={`${course.title} — ${t("quickNewMission")}`}
-                      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-[#009B85]"
+                      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-[#007A68]"
                     >
                       <Plus aria-hidden className="size-3.5" />
                     </Link>
@@ -313,7 +313,7 @@ export function TeacherSidebarShell({
               type="submit"
               title={t("signOut")}
               aria-label={t("signOut")}
-              className="flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+              className="flex size-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
             >
               <LogOut aria-hidden className="size-4" />
             </button>
@@ -370,7 +370,7 @@ export function TeacherSidebarShell({
             {firstCourseId ? (
               <Link
                 href={`/teacher/courses/${firstCourseId}/missions/new`}
-                className="hidden items-center gap-1.5 rounded-lg bg-[#009B85] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#008270] sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-lg bg-[#007A68] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#006B5C] sm:inline-flex"
               >
                 <Plus aria-hidden className="size-3.5" />
                 {t("quickNewMission")}
@@ -394,7 +394,7 @@ export function TeacherSidebarShell({
                       className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                         active
                           ? "bg-white text-slate-900 shadow-xs"
-                          : "text-slate-500 hover:text-slate-900"
+                          : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
                       {tCommon(item === "en" ? "english" : "bangla")}
@@ -407,9 +407,9 @@ export function TeacherSidebarShell({
         </header>
 
         {/* Main Workspace Canvas */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
           {children}
-        </main>
+        </div>
       </div>
     </div>
   );

@@ -332,7 +332,7 @@ export default async function TeacherBatchOverviewPage({ params }: PageProps) {
       {/* Needs Attention Box */}
       <section className="space-y-4 rounded-3xl border-2 border-amber-500/30 bg-amber-500/5 p-5 shadow-xs">
         <h2 className="flex items-center gap-2 text-base font-extrabold">
-          <AlertTriangle aria-hidden className="size-5 text-amber-600" />
+          <AlertTriangle aria-hidden className="size-5 text-amber-700" />
           {t("needsAttentionHeading")}
         </h2>
 

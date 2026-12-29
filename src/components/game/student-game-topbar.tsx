@@ -233,7 +233,7 @@ export function StudentGameTopBar({
               href="/student/notifications"
               onClick={() => play("click")}
               aria-current={isNotifications ? "page" : undefined}
-              aria-label={t("notifications")}
+              aria-label={unreadCount > 0 ? `${t("notifications")} ${unreadText}` : t("notifications")}
               title={t("notifications")}
               className={`relative inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black tracking-wide transition ${
                 isNotifications
@@ -520,7 +520,7 @@ export function StudentGameTopBar({
         <Link
           href="/student/notifications"
           onClick={() => play("click")}
-          aria-label={t("notifications")}
+          aria-label={unreadCount > 0 ? `${t("notifications")} ${unreadText}` : t("notifications")}
           className={`relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9px] leading-tight font-black transition sm:py-2 sm:text-[10px] ${
             isNotifications ? "rbx-btn-gold" : "text-[#47648A] hover:bg-[#EEF6FF]"
           }`}
