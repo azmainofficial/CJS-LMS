@@ -66,17 +66,18 @@ test.describe("Sign-in, bilingual toggle, RBAC redirects & WCAG AA", () => {
   test("EN/BN language toggle switches document locale cleanly and back", async ({ page }) => {
     await page.goto("/sign-in", { waitUntil: "networkidle" });
 
-    // Switch to Bengali
+    // Switch to Bengali. Server actions + revalidation can take a few seconds
+    // on a loaded CI/local runner, so allow more than the default 5s.
     const bnButton = page.locator('header button[lang="bn"]');
     await expect(bnButton).toBeVisible();
     await bnButton.click();
-    await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+    await expect(page.locator("html")).toHaveAttribute("lang", "bn", { timeout: 15_000 });
 
     // Switch back to English
     const enButton = page.locator('header button[lang="en"]');
     await expect(enButton).toBeVisible();
     await enButton.click();
-    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en", { timeout: 15_000 });
   });
 
   test("unauthenticated access to protected role routes redirects to /sign-in", async ({

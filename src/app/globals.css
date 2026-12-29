@@ -393,7 +393,7 @@ html[lang="bn"] body {
 
 /* Iconic Glossy Roblox Bright Green PLAY Button with Soft Emerald Glow Shadow */
 .rbx-btn-play {
-  background: linear-gradient(180deg, #2be890 0%, #10c874 55%, #06ad60 100%);
+  background: linear-gradient(180deg, #097d46 0%, #076b3c 55%, #065a32 100%);
   color: #ffffff;
   border: 1.5px solid rgba(167, 252, 212, 0.85);
   box-shadow:
@@ -417,7 +417,7 @@ html[lang="bn"] body {
 
 /* Vibrant Glossy Sky Blue Pill Button with Soft Blue Glow Shadow */
 .rbx-btn-blue {
-  background: linear-gradient(180deg, #43c6ff 0%, #17a4ff 55%, #0088eb 100%);
+  background: linear-gradient(180deg, #0c6bce 0%, #0a61bd 55%, #0855a6 100%);
   color: #ffffff;
   border: 1.5px solid rgba(173, 233, 255, 0.85);
   box-shadow:
@@ -454,7 +454,7 @@ html[lang="bn"] body {
 
 /* Vivid Arcade Purple Pill Button */
 .rbx-btn-purple {
-  background: linear-gradient(180deg, #b66eff 0%, #8e44ff 55%, #7224e6 100%);
+  background: linear-gradient(180deg, #8a3ff2 0%, #7a30e2 55%, #6b24cf 100%);
   color: #ffffff;
   border: 1.5px solid rgba(226, 200, 255, 0.85);
   box-shadow:
@@ -472,7 +472,7 @@ html[lang="bn"] body {
 
 /* Berry Coral Red Pill Button */
 .rbx-btn-red {
-  background: linear-gradient(180deg, #ff638e 0%, #ff3366 55%, #e0174d 100%);
+  background: linear-gradient(180deg, #e0174d 0%, #cc1244 55%, #b30e3a 100%);
   color: #ffffff;
   border: 1.5px solid rgba(255, 186, 206, 0.85);
   box-shadow:

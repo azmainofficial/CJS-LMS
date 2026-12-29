@@ -40,7 +40,10 @@ export function getDb(): Database {
       // Enforce TLS in production unless explicitly targeting a local socket/loopback.
       ssl: process.env.NODE_ENV === "production" && !isLocalUrl ? "require" : undefined,
       // Allow parallel Promise.all queries per serverless invocation via Supavisor transaction pooler.
-      max: 5,
+      // Local dev runs against PGlite's socket server (scripts/local-pg.ts), which cannot
+      // pipeline concurrent queries on one connection — serialize local traffic instead.
+      max: isLocalUrl ? 1 : 5,
+      max_pipeline: isLocalUrl ? 1 : 100,
       idle_timeout: 20,
       connect_timeout: 10,
     });

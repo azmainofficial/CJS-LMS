@@ -238,8 +238,6 @@ export function AvatarPicker({
     { id: "backdrop", label: t("tabBackdrop"), icon: ImageIcon },
   ];
 
-  const isDarkBackdrop = config.backdrop === "space" || config.backdrop === "circuit";
-
   return (
     <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[368px_minmax(0,1fr)]">
       <ConfettiBurst trigger={confettiTrigger} />
@@ -247,7 +245,7 @@ export function AvatarPicker({
       {/* =====================================================================
           LEFT COLUMN: OG ROBLOX 3D TURNTABLE DRESSING STUDIO
          ===================================================================== */}
-      <aside className="rbx-panel sticky top-22 min-w-0 overflow-hidden rounded-3xl">
+      <aside className="rbx-panel min-w-0 overflow-hidden rounded-3xl lg:sticky lg:top-22">
         {/* Dynamic Studio Backdrop Window */}
         <div
           className={`relative overflow-hidden bg-gradient-to-b ${stageBackdrop.stageClass} px-4 pt-3.5 pb-4 transition-colors duration-300`}
@@ -263,7 +261,7 @@ export function AvatarPicker({
           />
 
           {/* Top Stage Controls: Unlocked Counter + Flip Back + 3D/2D Toggle */}
-          <div className="relative z-10 flex items-center justify-between gap-2">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1 rounded-full border-2 border-white/80 bg-white/90 px-2.5 py-0.5 text-[10px] font-black text-[#0F274A] shadow-xs">
               <Sparkles aria-hidden className="size-3 text-[#F59E0B]" />
               {t("unlockedCounter", {
@@ -282,7 +280,7 @@ export function AvatarPicker({
                   }}
                   aria-pressed={viewBack}
                   title={t("flipViewTooltip")}
-                  className={`inline-flex items-center gap-1 rounded-xl border-2 px-2.5 py-1 text-[11px] font-black shadow-xs transition ${
+                  className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 px-2.5 text-[11px] font-black shadow-xs transition ${
                     viewBack
                       ? "border-white bg-[#8B3DFF] text-white"
                       : "border-white/80 bg-white/90 text-[#0F274A] hover:bg-white"
@@ -301,7 +299,7 @@ export function AvatarPicker({
                     setPreviewMode("3d");
                   }}
                   aria-pressed={previewMode === "3d"}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-black transition ${
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2.5 text-[11px] font-black transition ${
                     previewMode === "3d"
                       ? "bg-[#0068B8] text-white shadow-xs"
                       : "text-[#47648A] hover:text-[#0F274A]"
@@ -317,7 +315,7 @@ export function AvatarPicker({
                     setPreviewMode("2d");
                   }}
                   aria-pressed={previewMode === "2d"}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-black transition ${
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2.5 text-[11px] font-black transition ${
                     previewMode === "2d"
                       ? "bg-[#0068B8] text-white shadow-xs"
                       : "text-[#47648A] hover:text-[#0F274A]"
@@ -341,13 +339,12 @@ export function AvatarPicker({
                 className="h-[285px] w-full sm:h-[310px]"
               />
               <p
-                className={`pointer-events-none mt-1.5 rounded-full px-3 py-0.5 text-center text-[11px] font-extrabold ${
-                  isDarkBackdrop
-                    ? "bg-slate-950/35 text-white/95"
-                    : "bg-white/65 text-[#0F274A]"
-                }`}
+                role="note"
+                data-testid="avatar-spin-hint"
+                className="relative z-20 mt-2 inline-flex max-w-full items-center justify-center gap-1.5 rounded-full border border-white/25 bg-[#0F274A] px-3 py-1.5 text-center text-[11px] font-extrabold text-white shadow-sm sm:text-xs"
               >
-                {t("dragToSpin")}
+                <Hand aria-hidden className="size-3.5 shrink-0 text-[#FFE552]" />
+                <span>{t("dragToSpin")}</span>
               </p>
             </div>
           ) : (
@@ -360,37 +357,37 @@ export function AvatarPicker({
 
           {/* 4-Emote Pose Action Bar */}
           {previewMode === "3d" ? (
-            <div className="relative z-10 mt-2.5 grid grid-cols-4 gap-1.5">
+            <div data-testid="avatar-emote-bar" className="relative z-20 mt-3 grid grid-cols-4 gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => triggerEmote("wave", "pop")}
-                className="rbx-btn-white inline-flex items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-black"
+                className="rbx-btn-white inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[11px] font-black"
               >
-                <Hand aria-hidden className="size-3.5 text-[#00A2FF]" />
+                <Hand aria-hidden className="size-3.5 text-[#0068B8]" />
                 <span>{t("emoteWave")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => triggerEmote("jump", "unlock")}
-                className="rbx-btn-white inline-flex items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-black"
+                className="rbx-btn-white inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[11px] font-black"
               >
-                <Zap aria-hidden className="size-3.5 text-[#00B06F]" />
+                <Zap aria-hidden className="size-3.5 text-[#007547]" />
                 <span>{t("emoteJump")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => triggerEmote("spin", "chirp")}
-                className="rbx-btn-white inline-flex items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-black"
+                className="rbx-btn-white inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[11px] font-black"
               >
-                <RefreshCw aria-hidden className="size-3.5 text-[#8B3DFF]" />
+                <RefreshCw aria-hidden className="size-3.5 text-[#6D28D9]" />
                 <span>{t("emoteSpin")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => triggerEmote("dance", "chirp")}
-                className="rbx-btn-white inline-flex items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-black"
+                className="rbx-btn-white inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-[11px] font-black"
               >
-                <Music aria-hidden className="size-3.5 text-[#EC4899]" />
+                <Music aria-hidden className="size-3.5 text-[#BE185D]" />
                 <span>{t("emoteDance")}</span>
               </button>
             </div>
@@ -444,7 +441,7 @@ export function AvatarPicker({
             <button
               type="button"
               onClick={handleRandomize}
-              className="rbx-btn-purple inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-black"
+              className="rbx-btn-purple inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-black"
             >
               <Dices aria-hidden className="size-4" />
               {t("randomizeButton")}
@@ -453,7 +450,7 @@ export function AvatarPicker({
               type="button"
               disabled={!hasChanges}
               onClick={handleReset}
-              className="rbx-btn-white inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-black disabled:opacity-45"
+              className="rbx-btn-white inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-black disabled:opacity-45"
             >
               <RotateCcw aria-hidden className="size-3.5" />
               {t("resetButton")}
@@ -478,7 +475,7 @@ export function AvatarPicker({
               {lockNotice}
             </p>
           ) : hasChanges ? (
-            <p className="text-center text-[11px] font-extrabold text-[#C77D00]">
+            <p className="text-center text-[11px] font-extrabold text-[#9A5B00]">
               {t("unsavedNote")}
             </p>
           ) : null}
@@ -517,7 +514,7 @@ export function AvatarPicker({
                   key={preset.id}
                   type="button"
                   onClick={() => applyPreset(preset.config)}
-                  className={`flex shrink-0 items-center gap-2 rounded-2xl border-2 px-3 py-1.5 text-left transition active:translate-y-0.5 ${
+                  className={`flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border-2 px-3 py-1.5 text-left transition active:translate-y-0.5 ${
                     active
                       ? "border-[#8B3DFF] bg-[#F5F0FF] shadow-[0_3px_0_#5B21B6]"
                       : "border-[#DCEBFA] bg-white shadow-[0_3px_0_#C7DDF3] hover:-translate-y-0.5 hover:border-[#A78BFA]"
@@ -548,7 +545,7 @@ export function AvatarPicker({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleTabChange(id)}
-                className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black whitespace-nowrap transition sm:flex-1 ${
+                className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black whitespace-nowrap transition sm:flex-1 ${
                   active
                     ? "rbx-btn-blue"
                     : "text-[#274772] hover:bg-white/80 hover:text-[#0F274A]"
@@ -569,7 +566,7 @@ export function AvatarPicker({
             {/* Skin Tone Brick Palette */}
             <section className="space-y-3">
               <div className="flex items-center gap-2">
-                <span className="flex size-7 items-center justify-center rounded-xl bg-[#FFF1C2] text-[#C77D00]">
+                <span className="flex size-7 items-center justify-center rounded-xl bg-[#FFF1C2] text-[#9A5B00]">
                   <Palette aria-hidden className="size-4" />
                 </span>
                 <h2 className="text-sm font-black tracking-wide text-[#0F274A] uppercase">
@@ -587,12 +584,11 @@ export function AvatarPicker({
                     <button
                       key={skin}
                       type="button"
-                      aria-label={t(`skins.${skin}`)}
                       aria-pressed={isEquipped}
                       onClick={() => updateField("skin", skin)}
                       className={`group relative flex h-16 flex-col items-center justify-center rounded-2xl border-[3px] transition active:translate-y-0.5 ${
                         !unlocked
-                          ? "border-slate-200 opacity-75"
+                          ? "border-slate-300 bg-slate-100"
                           : isEquipped
                             ? "border-[#00A2FF] shadow-[0_4px_0_#0062B0] ring-4 ring-[#00A2FF]/25"
                             : "border-white shadow-[0_4px_0_#C5D9EE] hover:-translate-y-0.5 hover:border-[#7DD3FC]"
@@ -607,12 +603,12 @@ export function AvatarPicker({
                         {t(`skins.${skin}`)}
                       </span>
                       {!unlocked ? (
-                        <span className="absolute -top-2 -right-1.5 inline-flex items-center gap-0.5 rounded-full border border-white bg-amber-500 px-1.5 py-0.5 text-[9px] font-black text-white shadow-xs">
+                        <span className="absolute -top-2 -right-1.5 inline-flex items-center gap-0.5 rounded-full border border-white bg-[#B45309] px-1.5 py-0.5 text-[9px] font-black text-white shadow-xs">
                           <Lock aria-hidden className="size-2.5" />
-                          Lv.{formatNumber(reqLv, locale)}
+                          {tHud("levelShort", { level: formatNumber(reqLv, locale) })}
                         </span>
                       ) : isEquipped ? (
-                        <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#00B06F] text-white shadow-sm">
+                        <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#007547] text-white shadow-sm">
                           <Check aria-hidden className="size-3.5 stroke-[3.5]" />
                         </span>
                       ) : null}
@@ -625,7 +621,7 @@ export function AvatarPicker({
             {/* Expressions / Faces Grid */}
             <section className="space-y-3">
               <div className="flex items-center gap-2">
-                <span className="flex size-7 items-center justify-center rounded-xl bg-[#FCE7F3] text-[#DB2777]">
+                <span className="flex size-7 items-center justify-center rounded-xl bg-[#FCE7F3] text-[#BE185D]">
                   <Smile aria-hidden className="size-4" />
                 </span>
                 <h2 className="text-sm font-black tracking-wide text-[#0F274A] uppercase">
@@ -647,19 +643,19 @@ export function AvatarPicker({
                       onClick={() => updateField("face", face)}
                       className={`relative flex flex-col items-center rounded-2xl border-[2.5px] p-3 text-center transition active:translate-y-0.5 ${
                         !unlocked
-                          ? "border-slate-200 bg-slate-50/80 opacity-80"
+                          ? "border-slate-300 bg-slate-100"
                           : isEquipped
                             ? "border-[#EC4899] bg-[#FDF2F8] shadow-[0_4px_0_#BE185D]"
                             : "border-[#DCEBFA] bg-white shadow-[0_4px_0_#C7DDF3] hover:-translate-y-0.5 hover:border-[#F9A8D4]"
                       }`}
                     >
                       {!unlocked ? (
-                        <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-black text-white">
+                        <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-[#B45309] px-1.5 py-0.5 text-[9px] font-black text-white">
                           <Lock aria-hidden className="size-2.5" />
-                          Lv.{formatNumber(reqLv, locale)}
+                          {tHud("levelShort", { level: formatNumber(reqLv, locale) })}
                         </span>
                       ) : isEquipped ? (
-                        <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-[#00B06F] text-white">
+                        <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-[#007547] text-white">
                           <Check aria-hidden className="size-3 stroke-[3.5]" />
                         </span>
                       ) : null}
@@ -711,7 +707,7 @@ export function AvatarPicker({
                       onClick={() => updateField("hairColor", color)}
                       className={`relative flex h-11 items-center justify-center rounded-xl border-[2.5px] transition active:translate-y-0.5 ${
                         !unlocked
-                          ? "border-slate-200 opacity-75"
+                          ? "border-slate-300 bg-slate-100"
                           : isEquipped
                             ? "border-[#00A2FF] shadow-[0_3px_0_#0062B0] ring-3 ring-[#00A2FF]/30"
                             : "border-white shadow-[0_3px_0_#C5D9EE] hover:-translate-y-0.5"
@@ -719,9 +715,9 @@ export function AvatarPicker({
                       style={{ backgroundColor: AVATAR_SWATCH_COLORS.hairColors[color] }}
                     >
                       {!unlocked ? (
-                        <span className="flex size-5 items-center justify-center rounded-full bg-amber-500 text-white shadow-xs">
+                        <span className="flex size-5 items-center justify-center rounded-full bg-[#B45309] text-white shadow-xs">
                           <Lock aria-hidden className="size-3" />
-                          <span className="sr-only">Lv.{reqLv}</span>
+                          <span className="sr-only">{tHud("levelShort", { level: formatNumber(reqLv, locale) })}</span>
                         </span>
                       ) : isEquipped ? (
                         <Check aria-hidden className="size-4 stroke-[3.5] text-white drop-shadow-xs" />
@@ -735,7 +731,7 @@ export function AvatarPicker({
             {/* 10 Hairstyles Grid */}
             <section className="space-y-3">
               <div className="flex items-center gap-2">
-                <span className="flex size-7 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0077CC]">
+                <span className="flex size-7 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0062A8]">
                   <Scissors aria-hidden className="size-4" />
                 </span>
                 <h2 className="text-sm font-black tracking-wide text-[#0F274A] uppercase">
@@ -759,7 +755,7 @@ export function AvatarPicker({
                       }`}
                     >
                       {isEquipped ? (
-                        <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-[#00B06F] text-white">
+                        <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-[#007547] text-white">
                           <Check aria-hidden className="size-3 stroke-[3.5]" />
                         </span>
                       ) : null}
@@ -785,7 +781,7 @@ export function AvatarPicker({
         {activeTab === "outfit" ? (
           <section className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-xl bg-[#EDE2FF] text-[#7224E6]">
+              <span className="flex size-7 items-center justify-center rounded-xl bg-[#EDE2FF] text-[#5B16C9]">
                 <Shirt aria-hidden className="size-4" />
               </span>
               <h2 className="text-sm font-black tracking-wide text-[#0F274A] uppercase">
@@ -807,19 +803,19 @@ export function AvatarPicker({
                     onClick={() => updateField("outfit", outfit)}
                     className={`relative flex flex-col items-center rounded-2xl border-[2.5px] p-3 text-center transition active:translate-y-0.5 ${
                       !unlocked
-                        ? "border-slate-200 bg-slate-50/80 opacity-80"
+                        ? "border-slate-300 bg-slate-100"
                         : isEquipped
                           ? "border-[#8B3DFF] bg-[#F7F1FF] shadow-[0_4px_0_#4F16AD]"
                           : "border-[#DCEBFA] bg-white shadow-[0_4px_0_#C7DDF3] hover:-translate-y-0.5 hover:border-[#C49BFF]"
                     }`}
                   >
                     {!unlocked ? (
-                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-black text-white">
+                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-[#B45309] px-1.5 py-0.5 text-[9px] font-black text-white">
                         <Lock aria-hidden className="size-2.5" />
-                        Lv.{formatNumber(reqLv, locale)}
+                        {tHud("levelShort", { level: formatNumber(reqLv, locale) })}
                       </span>
                     ) : isEquipped ? (
-                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-[#00B06F] px-2 py-0.5 text-[9px] font-black text-white uppercase">
+                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-[#007547] px-2 py-0.5 text-[9px] font-black text-white uppercase">
                         <Check aria-hidden className="size-2.5 stroke-[3.5]" />
                         {t("equippedBadge")}
                       </span>
@@ -850,7 +846,7 @@ export function AvatarPicker({
         {activeTab === "gear" ? (
           <section className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-xl bg-[#E6FAF2] text-[#008A55]">
+              <span className="flex size-7 items-center justify-center rounded-xl bg-[#E6FAF2] text-[#007547]">
                 <Headphones aria-hidden className="size-4" />
               </span>
               <h2 className="text-sm font-black tracking-wide text-[#0F274A] uppercase">
@@ -873,19 +869,19 @@ export function AvatarPicker({
                     onClick={() => updateField("accessory", acc)}
                     className={`relative flex flex-col items-center rounded-2xl border-[2.5px] p-3 text-center transition active:translate-y-0.5 ${
                       !unlocked
-                        ? "border-slate-200 bg-slate-50/80 opacity-80"
+                        ? "border-slate-300 bg-slate-100"
                         : isEquipped
                           ? "border-[#00B06F] bg-[#E6FAF2] shadow-[0_4px_0_#007547]"
                           : "border-[#DCEBFA] bg-white shadow-[0_4px_0_#C7DDF3] hover:-translate-y-0.5 hover:border-[#6EE7B7]"
                     }`}
                   >
                     {!unlocked ? (
-                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-black text-white">
+                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-[#B45309] px-1.5 py-0.5 text-[9px] font-black text-white">
                         <Lock aria-hidden className="size-2.5" />
-                        Lv.{formatNumber(reqLv, locale)}
+                        {tHud("levelShort", { level: formatNumber(reqLv, locale) })}
                       </span>
                     ) : isEquipped ? (
-                      <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-[#00B06F] text-white">
+                      <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-[#007547] text-white">
                         <Check aria-hidden className="size-3 stroke-[3.5]" />
                       </span>
                     ) : null}
@@ -911,7 +907,7 @@ export function AvatarPicker({
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="flex size-7 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#D97706]">
+                <span className="flex size-7 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309]">
                   <Backpack aria-hidden className="size-4" />
                 </span>
                 <h2 className="text-sm font-black tracking-wide text-[#0F274A] uppercase">
@@ -938,19 +934,19 @@ export function AvatarPicker({
                     onClick={() => updateField("backGear", gear)}
                     className={`relative flex flex-col items-center rounded-2xl border-[2.5px] p-3 text-center transition active:translate-y-0.5 ${
                       !unlocked
-                        ? "border-slate-200 bg-slate-50/80 opacity-80"
+                        ? "border-slate-300 bg-slate-100"
                         : isEquipped
                           ? "border-[#F59E0B] bg-[#FFFBEB] shadow-[0_4px_0_#B45309]"
                           : "border-[#DCEBFA] bg-white shadow-[0_4px_0_#C7DDF3] hover:-translate-y-0.5 hover:border-[#FCD34D]"
                     }`}
                   >
                     {!unlocked ? (
-                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-black text-white">
+                      <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-[#B45309] px-1.5 py-0.5 text-[9px] font-black text-white">
                         <Lock aria-hidden className="size-2.5" />
-                        Lv.{formatNumber(reqLv, locale)}
+                        {tHud("levelShort", { level: formatNumber(reqLv, locale) })}
                       </span>
                     ) : isEquipped ? (
-                      <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-[#00B06F] text-white">
+                      <span className="absolute top-2 right-2 flex size-5 items-center justify-center rounded-full bg-[#007547] text-white">
                         <Check aria-hidden className="size-3 stroke-[3.5]" />
                       </span>
                     ) : null}
@@ -975,7 +971,7 @@ export function AvatarPicker({
         {activeTab === "backdrop" ? (
           <section className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0284C7]">
+              <span className="flex size-7 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0369A1]">
                 <ImageIcon aria-hidden className="size-4" />
               </span>
               <h2 className="text-sm font-black tracking-wide text-[#0F274A] uppercase">
@@ -998,19 +994,19 @@ export function AvatarPicker({
                     onClick={() => updateField("backdrop", bgKey)}
                     className={`relative flex flex-col items-center overflow-hidden rounded-2xl border-[2.5px] p-3 text-center transition active:translate-y-0.5 ${
                       !unlocked
-                        ? "border-slate-200 bg-slate-50/80 opacity-80"
+                        ? "border-slate-300 bg-slate-100"
                         : isEquipped
                           ? "border-[#00A2FF] bg-[#EDF7FF] shadow-[0_4px_0_#0062B0]"
                           : "border-[#DCEBFA] bg-white shadow-[0_4px_0_#C7DDF3] hover:-translate-y-0.5 hover:border-[#7DD3FC]"
                     }`}
                   >
                     {!unlocked ? (
-                      <span className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-black text-white">
+                      <span className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-[#B45309] px-1.5 py-0.5 text-[9px] font-black text-white">
                         <Lock aria-hidden className="size-2.5" />
-                        Lv.{formatNumber(reqLv, locale)}
+                        {tHud("levelShort", { level: formatNumber(reqLv, locale) })}
                       </span>
                     ) : isEquipped ? (
-                      <span className="absolute top-2 right-2 z-10 flex size-5 items-center justify-center rounded-full bg-[#00B06F] text-white">
+                      <span className="absolute top-2 right-2 z-10 flex size-5 items-center justify-center rounded-full bg-[#007547] text-white">
                         <Check aria-hidden className="size-3 stroke-[3.5]" />
                       </span>
                     ) : null}

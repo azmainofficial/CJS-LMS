@@ -33,9 +33,9 @@ export default async function StudentAvatarPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/student"
-              className="rbx-btn-white inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black"
+              className="rbx-btn-white inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black"
             >
-              <ArrowLeft aria-hidden className="size-3.5 text-[#00A2FF]" />
+              <ArrowLeft aria-hidden className="size-3.5 text-[#0068B8]" />
               {t("backToDashboard")}
             </Link>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[11px] font-black text-[#0062A8] uppercase">
