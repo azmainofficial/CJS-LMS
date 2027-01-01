@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { Noto_Sans_Bengali, Nunito } from "next/font/google";
+import { Fredoka, Noto_Sans_Bengali, Nunito } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AppProviders } from "@/components/game/app-providers";
@@ -7,7 +8,15 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-// Playful rounded Latin font for English (blueprint §6.8: Baloo 2 or Nunito).
+// Display font for headings, chapter badges, and tactile arcade CTA labels.
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+// Playful rounded Latin body font for English.
 // Subset weights to keep the payload small on slow connections.
 const nunito = Nunito({
   subsets: ["latin"],
@@ -37,11 +46,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   const locale = await getLocale();
 
   return (
-    <html lang={locale} dir="ltr" className={cn(nunito.variable, notoSansBengali.variable)}>
+    <html
+      lang={locale}
+      dir="ltr"
+      className={cn(fredoka.variable, nunito.variable, notoSansBengali.variable)}
+    >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <NextIntlClientProvider>
           <AppProviders>

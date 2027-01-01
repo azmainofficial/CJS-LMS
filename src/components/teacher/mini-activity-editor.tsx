@@ -17,6 +17,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { SurfaceCard, TactileButton } from "@/components/fieldbook";
 import type { AppLocale } from "@/i18n/config";
 import { formatNumber } from "@/lib/i18n";
 import {
@@ -82,19 +83,19 @@ interface InitialEditorState {
 }
 
 const FIELD_CLASS =
-  "min-h-11 w-full rounded-2xl border-2 bg-white/85 px-3.5 py-2 text-sm font-semibold text-[#0F274A] shadow-inner outline-none transition placeholder:text-[#7C93B3] focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60";
+  "min-h-11 w-full rounded-xl border bg-white px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] outline-none transition placeholder:text-slate-400 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60";
 
 const LABEL_CLASS = "block space-y-1.5";
-const LABEL_TEXT_CLASS = "block text-xs font-black text-[#274F80]";
-const INLINE_ERROR_CLASS = "mt-1.5 text-[11px] font-bold text-[#C21242]";
+const LABEL_TEXT_CLASS = "block text-xs font-bold text-[var(--ink-primary)]";
+const INLINE_ERROR_CLASS = "mt-1.5 text-xs font-bold text-[#9E143B]";
 const ICON_BTN_CLASS =
-  "flex min-h-11 min-w-11 items-center justify-center rounded-xl border-2 border-white/90 bg-white/85 text-[#274F80] shadow-xs transition hover:border-[#7DD3FC] hover:text-[#0077CC] focus-visible:ring-4 focus-visible:ring-[#43C6FF]/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35";
+  "cj-focus-ring flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[var(--border-subtle-ops)] bg-white text-[var(--ink-secondary)] shadow-xs transition hover:border-[var(--brand-teal)]/50 hover:text-[var(--brand-teal-hover)] disabled:cursor-not-allowed disabled:opacity-35";
 
 function fieldClass(hasError: boolean): string {
   return `${FIELD_CLASS} ${
     hasError
-      ? "border-[#FF8EAA] focus:border-[#FF3366] focus:ring-[#FF3366]/20"
-      : "border-white/90 focus:border-[#43C6FF] focus:ring-[#43C6FF]/25"
+      ? "border-[var(--quest-coral)] focus:border-[var(--quest-coral)] focus:ring-[var(--quest-coral)]/20"
+      : "border-[var(--border-subtle-ops)] focus:border-[var(--brand-teal)] focus:ring-[var(--brand-teal)]/20"
   }`;
 }
 
@@ -681,16 +682,16 @@ export function MiniActivityEditor({
   const formError = fieldErrors.form;
 
   return (
-    <section className="rbx-panel rounded-3xl p-4 sm:p-6">
+    <SurfaceCard as="section" tone="ops" padding="md">
       <header className="flex items-start gap-3">
-        <span className="rbx-btn-purple flex size-10 shrink-0 items-center justify-center rounded-2xl">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--brand-teal)]/25 bg-[#E6F7F4] text-[var(--brand-teal-hover)]">
           <Sparkles aria-hidden className="size-4" />
         </span>
         <div className="min-w-0">
-          <h2 className="text-base font-black text-[#0F274A] sm:text-lg">
+          <h2 className="font-display text-base font-bold text-[var(--ink-primary)] sm:text-lg">
             {t("editor.heading")}
           </h2>
-          <p className="mt-0.5 text-xs font-semibold text-[#47648A]">
+          <p className="mt-0.5 text-xs font-medium text-[var(--ink-secondary)]">
             {t("editor.subtitle")}
           </p>
         </div>
@@ -700,10 +701,10 @@ export function MiniActivityEditor({
         <div
           role={feedback.kind === "error" ? "alert" : "status"}
           aria-live={feedback.kind === "error" ? "assertive" : "polite"}
-          className={`mt-4 flex items-center gap-2 rounded-2xl border-2 px-4 py-3 text-xs font-black ${
+          className={`mt-4 flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold ${
             feedback.kind === "error"
-              ? "border-[#FFADC3] bg-[#FFF0F4] text-[#C21242]"
-              : "border-[#86F7C7] bg-[#E6FAF2] text-[#007547]"
+              ? "border-[var(--quest-coral)]/40 bg-[#FFF1F4] text-[#9E143B]"
+              : "border-[var(--quest-emerald)]/35 bg-[#E7F8EE] text-[#0A5C34]"
           }`}
         >
           {feedback.kind === "error" ? (
@@ -735,15 +736,17 @@ export function MiniActivityEditor({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => handleKindChange(option)}
-                    className={`flex min-h-12 items-center gap-2 rounded-2xl border-2 px-3.5 py-2.5 text-left text-xs font-black transition active:translate-y-0.5 focus-visible:ring-4 focus-visible:ring-[#43C6FF]/45 focus-visible:outline-none sm:text-sm ${
+                    className={`cj-focus-ring flex min-h-12 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition sm:text-sm ${
                       selected
-                        ? "border-[#00A2FF] bg-[#E8F6FF] text-[#0062B0] shadow-[0_6px_16px_-6px_rgba(0,162,255,0.45)]"
-                        : "border-white/90 bg-white/80 text-[#274F80] shadow-xs hover:border-[#7DD3FC]"
+                        ? "border-[var(--brand-teal)] bg-[#E6F7F4] text-[#005C4E] shadow-xs"
+                        : "border-[var(--border-subtle-ops)] bg-white text-[var(--ink-primary)] hover:border-[var(--brand-teal)]/50 hover:bg-[var(--bg-canvas-ops)]"
                     }`}
                   >
                     <span
-                      className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${
-                        selected ? "bg-[#00A2FF] text-white" : "bg-[#E6F2FE] text-[#0077CC]"
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
+                        selected
+                          ? "bg-[var(--brand-teal)] text-white"
+                          : "bg-[var(--surface-recessed-ops)] text-[var(--brand-teal-hover)]"
                       }`}
                     >
                       <KindIcon kind={option} />
@@ -756,8 +759,10 @@ export function MiniActivityEditor({
           </div>
 
           {/* Titles */}
-          <div className="rounded-2xl border border-white/90 bg-white/50 p-3 sm:p-4">
-            <h3 className="text-sm font-black text-[#0F274A]">{t("editor.titleSection")}</h3>
+          <div className="cj-well-ops rounded-xl p-3.5 sm:p-4">
+            <h3 className="text-sm font-bold text-[var(--ink-primary)]">
+              {t("editor.titleSection")}
+            </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className={LABEL_CLASS}>
                 <span className={LABEL_TEXT_CLASS}>{t("editor.titleEnLabel")}</span>
@@ -807,7 +812,7 @@ export function MiniActivityEditor({
           {formError ? (
             <p
               role="alert"
-              className="rounded-2xl border border-[#FFADC3] bg-[#FFF0F4] px-4 py-2.5 text-xs font-bold text-[#C21242]"
+              className="rounded-xl border border-[var(--quest-coral)]/40 bg-[#FFF1F4] px-4 py-2.5 text-xs font-bold text-[#9E143B]"
             >
               {formError}
             </p>
@@ -817,10 +822,10 @@ export function MiniActivityEditor({
           {kind === "matching" ? (
             <div className="space-y-3">
               <div>
-                <h3 className="text-sm font-black text-[#0F274A]">
+                <h3 className="text-sm font-bold text-[var(--ink-primary)]">
                   {t("editor.matching.heading")}
                 </h3>
-                <p className="mt-0.5 text-xs font-semibold text-[#47648A]">
+                <p className="mt-0.5 text-xs font-medium text-[var(--ink-secondary)]">
                   {t("editor.matching.help")}
                 </p>
               </div>
@@ -828,7 +833,7 @@ export function MiniActivityEditor({
               {matchingCountError ? (
                 <p
                   role="alert"
-                  className="rounded-2xl border border-[#FFADC3] bg-[#FFF0F4] px-4 py-2.5 text-xs font-bold text-[#C21242]"
+                  className="rounded-xl border border-[var(--quest-coral)]/40 bg-[#FFF1F4] px-4 py-2.5 text-xs font-bold text-[#9E143B]"
                 >
                   {matchingCountError}
                 </p>
@@ -843,10 +848,10 @@ export function MiniActivityEditor({
                   return (
                     <div
                       key={row.id}
-                      className="rounded-2xl border border-white/90 bg-white/60 p-3 shadow-xs sm:p-4"
+                      className="cj-well-ops rounded-xl p-3 sm:p-4"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-black text-[#0077CC]">
+                        <p className="text-xs font-extrabold text-[var(--brand-teal-hover)]">
                           {t("editor.matching.pairLabel", { number: rowNumber })}
                         </p>
                         <button
@@ -857,7 +862,7 @@ export function MiniActivityEditor({
                           })}
                           title={t("editor.remove")}
                           onClick={() => removeMatchingRow(index)}
-                          className={`${ICON_BTN_CLASS} hover:border-[#FFADC3] hover:text-[#C21242]`}
+                          className={`${ICON_BTN_CLASS} hover:border-[var(--quest-coral)]/50 hover:text-[var(--quest-coral)]`}
                         >
                           <Trash2 aria-hidden className="size-4" />
                         </button>
@@ -937,20 +942,21 @@ export function MiniActivityEditor({
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
+                <TactileButton
                   type="button"
+                  variant="opsSecondary"
+                  size="sm"
                   disabled={
                     isPending ||
                     matchingRows.length >= MINI_ACTIVITY_LIMITS.matching.maxPairs
                   }
                   onClick={addMatchingRow}
-                  className="rbx-btn-white inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-black focus-visible:ring-4 focus-visible:ring-[#43C6FF]/45 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Plus aria-hidden className="size-4" />
                   {t("editor.matching.addPair")}
-                </button>
+                </TactileButton>
                 {matchingRows.length >= MINI_ACTIVITY_LIMITS.matching.maxPairs ? (
-                  <span className="text-[11px] font-bold text-[#47648A]">
+                  <span className="text-xs font-semibold text-[var(--ink-secondary)]">
                     {t("editor.matching.limitReached", {
                       max: num(MINI_ACTIVITY_LIMITS.matching.maxPairs),
                     })}
@@ -964,10 +970,10 @@ export function MiniActivityEditor({
           {kind === "sequencing" ? (
             <div className="space-y-3">
               <div>
-                <h3 className="text-sm font-black text-[#0F274A]">
+                <h3 className="text-sm font-bold text-[var(--ink-primary)]">
                   {t("editor.sequencing.heading")}
                 </h3>
-                <p className="mt-0.5 text-xs font-semibold text-[#47648A]">
+                <p className="mt-0.5 text-xs font-medium text-[var(--ink-secondary)]">
                   {t("editor.sequencing.help")}
                 </p>
               </div>
@@ -975,7 +981,7 @@ export function MiniActivityEditor({
               {stepsCountError ? (
                 <p
                   role="alert"
-                  className="rounded-2xl border border-[#FFADC3] bg-[#FFF0F4] px-4 py-2.5 text-xs font-bold text-[#C21242]"
+                  className="rounded-xl border border-[var(--quest-coral)]/40 bg-[#FFF1F4] px-4 py-2.5 text-xs font-bold text-[#9E143B]"
                 >
                   {stepsCountError}
                 </p>
@@ -990,14 +996,14 @@ export function MiniActivityEditor({
                   return (
                     <li
                       key={row.id}
-                      className="rounded-2xl border border-white/90 bg-white/60 p-3 shadow-xs sm:p-4"
+                      className="cj-well-ops rounded-xl p-3 sm:p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#E6F2FE] text-xs font-black text-[#0077CC]">
+                          <span className="cj-tabular flex size-8 shrink-0 items-center justify-center rounded-lg border border-[var(--brand-teal)]/25 bg-[#E6F7F4] text-xs font-extrabold text-[var(--brand-teal-hover)]">
                             {rowNumber}
                           </span>
-                          <span className="text-xs font-black text-[#0077CC]">
+                          <span className="text-xs font-extrabold text-[var(--brand-teal-hover)]">
                             {t("editor.sequencing.stepLabel", { number: rowNumber })}
                           </span>
                         </div>
@@ -1032,7 +1038,7 @@ export function MiniActivityEditor({
                             })}
                             title={t("editor.remove")}
                             onClick={() => removeSequencingRow(index)}
-                            className={`${ICON_BTN_CLASS} hover:border-[#FFADC3] hover:text-[#C21242]`}
+                            className={`${ICON_BTN_CLASS} hover:border-[var(--quest-coral)]/50 hover:text-[var(--quest-coral)]`}
                           >
                             <Trash2 aria-hidden className="size-4" />
                           </button>
@@ -1083,20 +1089,21 @@ export function MiniActivityEditor({
               </ol>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
+                <TactileButton
                   type="button"
+                  variant="opsSecondary"
+                  size="sm"
                   disabled={
                     isPending ||
                     sequencingRows.length >= MINI_ACTIVITY_LIMITS.sequencing.maxSteps
                   }
                   onClick={addSequencingRow}
-                  className="rbx-btn-white inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-black focus-visible:ring-4 focus-visible:ring-[#43C6FF]/45 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Plus aria-hidden className="size-4" />
                   {t("editor.sequencing.addStep")}
-                </button>
+                </TactileButton>
                 {sequencingRows.length >= MINI_ACTIVITY_LIMITS.sequencing.maxSteps ? (
-                  <span className="text-[11px] font-bold text-[#47648A]">
+                  <span className="text-xs font-semibold text-[var(--ink-secondary)]">
                     {t("editor.sequencing.limitReached", {
                       max: num(MINI_ACTIVITY_LIMITS.sequencing.maxSteps),
                     })}
@@ -1110,10 +1117,10 @@ export function MiniActivityEditor({
           {kind === "label_picture" ? (
             <div className="space-y-4">
               <div>
-                <h3 className="text-sm font-black text-[#0F274A]">
+                <h3 className="text-sm font-bold text-[var(--ink-primary)]">
                   {t("editor.labelPicture.heading")}
                 </h3>
-                <p className="mt-0.5 text-xs font-semibold text-[#47648A]">
+                <p className="mt-0.5 text-xs font-medium text-[var(--ink-secondary)]">
                   {t("editor.labelPicture.help")}
                 </p>
               </div>
@@ -1148,7 +1155,7 @@ export function MiniActivityEditor({
                       {imagePathError}
                     </p>
                   ) : null}
-                  <p className="text-[11px] font-semibold text-[#47648A]">
+                  <p className="text-xs font-medium text-[var(--ink-secondary)]">
                     {t("editor.labelPicture.moveHint")}
                   </p>
                 </div>
@@ -1157,7 +1164,7 @@ export function MiniActivityEditor({
                   <p className={LABEL_TEXT_CLASS}>
                     {t("editor.labelPicture.imagePreviewAlt")}
                   </p>
-                  <div className="relative overflow-hidden rounded-2xl border-2 border-white/90 bg-white/60 shadow-inner">
+                  <div className="cj-well-ops relative overflow-hidden rounded-xl">
                     {showPreviewImage ? (
                       <>
                         {/* eslint-disable-next-line @next/next/no-img-element -- validated same-origin public path */}
@@ -1176,7 +1183,7 @@ export function MiniActivityEditor({
                               key={row.id}
                               aria-hidden
                               style={{ left: `${x}%`, top: `${y}%` }}
-                              className="pointer-events-none absolute flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#00A2FF] text-[11px] font-black text-white shadow-md"
+                              className="cj-tabular pointer-events-none absolute flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[var(--brand-teal)] text-xs font-extrabold text-white shadow-md"
                             >
                               {num(index + 1)}
                             </span>
@@ -1184,13 +1191,13 @@ export function MiniActivityEditor({
                         })}
                       </>
                     ) : (
-                      <div className="flex min-h-36 flex-col items-center justify-center gap-2 px-4 py-6 text-center text-xs font-bold text-[#47648A]">
-                        <ImageOff aria-hidden className="size-5 text-[#7C93B3]" />
+                      <div className="flex min-h-36 flex-col items-center justify-center gap-2 px-4 py-6 text-center text-xs font-semibold text-[var(--ink-secondary)]">
+                        <ImageOff aria-hidden className="size-5 text-slate-400" />
                         <span>{t("editor.labelPicture.imagePreviewFallback")}</span>
                       </div>
                     )}
                   </div>
-                  <p className="text-[11px] font-semibold text-[#47648A]">
+                  <p className="text-xs font-medium text-[var(--ink-secondary)]">
                     {t("editor.labelPicture.imagePreviewNote")}
                   </p>
                 </div>
@@ -1199,11 +1206,11 @@ export function MiniActivityEditor({
               {/* Labels */}
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h4 className="text-sm font-black text-[#0F274A]">
+                  <h4 className="text-sm font-bold text-[var(--ink-primary)]">
                     {t("editor.labelPicture.labelsHeading")}
                   </h4>
                   {labelsCountError ? (
-                    <p role="alert" className="text-[11px] font-bold text-[#C21242]">
+                    <p role="alert" className="text-xs font-bold text-[#9E143B]">
                       {labelsCountError}
                     </p>
                   ) : null}
@@ -1218,10 +1225,10 @@ export function MiniActivityEditor({
                     return (
                       <div
                         key={row.id}
-                        className="rounded-2xl border border-white/90 bg-white/60 p-3 shadow-xs"
+                        className="cj-well-ops rounded-xl p-3"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-black text-[#0077CC]">
+                          <p className="text-xs font-extrabold text-[var(--brand-teal-hover)]">
                             {t("editor.labelPicture.labelLabel", { number: rowNumber })}
                           </p>
                           <button
@@ -1232,7 +1239,7 @@ export function MiniActivityEditor({
                             })}
                             title={t("editor.remove")}
                             onClick={() => removeLabelRow(index)}
-                            className={`${ICON_BTN_CLASS} hover:border-[#FFADC3] hover:text-[#C21242]`}
+                            className={`${ICON_BTN_CLASS} hover:border-[var(--quest-coral)]/50 hover:text-[var(--quest-coral)]`}
                           >
                             <Trash2 aria-hidden className="size-4" />
                           </button>
@@ -1280,20 +1287,21 @@ export function MiniActivityEditor({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <button
+                  <TactileButton
                     type="button"
+                    variant="opsSecondary"
+                    size="sm"
                     disabled={
                       isPending ||
                       labelRows.length >= MINI_ACTIVITY_LIMITS.labelPicture.maxLabels
                     }
                     onClick={addLabelRow}
-                    className="rbx-btn-white inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-black focus-visible:ring-4 focus-visible:ring-[#43C6FF]/45 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Plus aria-hidden className="size-4" />
                     {t("editor.labelPicture.addLabel")}
-                  </button>
+                  </TactileButton>
                   {labelRows.length >= MINI_ACTIVITY_LIMITS.labelPicture.maxLabels ? (
-                    <span className="text-[11px] font-bold text-[#47648A]">
+                    <span className="text-xs font-semibold text-[var(--ink-secondary)]">
                       {t("editor.labelPicture.limitReached", {
                         max: num(MINI_ACTIVITY_LIMITS.labelPicture.maxLabels),
                       })}
@@ -1303,12 +1311,12 @@ export function MiniActivityEditor({
               </div>
 
               {/* Hotspots */}
-              <div className="space-y-2.5 border-t border-white/80 pt-4">
+              <div className="space-y-2.5 border-t border-[var(--border-subtle-ops)] pt-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h4 className="text-sm font-black text-[#0F274A]">
+                  <h4 className="text-sm font-bold text-[var(--ink-primary)]">
                     {t("editor.labelPicture.hotspotsHeading")}
                   </h4>
-                  <span className="text-[11px] font-semibold text-[#47648A]">
+                  <span className="text-xs font-medium text-[var(--ink-secondary)]">
                     {t("editor.labelPicture.oneToOneNote")}
                   </span>
                 </div>
@@ -1316,7 +1324,7 @@ export function MiniActivityEditor({
                 {targetsCountError ? (
                   <p
                     role="alert"
-                    className="rounded-2xl border border-[#FFADC3] bg-[#FFF0F4] px-4 py-2.5 text-xs font-bold text-[#C21242]"
+                    className="rounded-xl border border-[var(--quest-coral)]/40 bg-[#FFF1F4] px-4 py-2.5 text-xs font-bold text-[#9E143B]"
                   >
                     {targetsCountError}
                   </p>
@@ -1331,10 +1339,10 @@ export function MiniActivityEditor({
                     return (
                       <div
                         key={row.id}
-                        className="rounded-2xl border border-white/90 bg-white/60 p-3 shadow-xs sm:p-4"
+                        className="cj-well-ops rounded-xl p-3 sm:p-4"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-black text-[#0077CC]">
+                          <p className="text-xs font-extrabold text-[var(--brand-teal-hover)]">
                             {t("editor.labelPicture.hotspotLabel", {
                               number: rowNumber,
                             })}
@@ -1347,7 +1355,7 @@ export function MiniActivityEditor({
                             })}
                             title={t("editor.remove")}
                             onClick={() => removeHotspotRow(index)}
-                            className={`${ICON_BTN_CLASS} hover:border-[#FFADC3] hover:text-[#C21242]`}
+                            className={`${ICON_BTN_CLASS} hover:border-[var(--quest-coral)]/50 hover:text-[var(--quest-coral)]`}
                           >
                             <Trash2 aria-hidden className="size-4" />
                           </button>
@@ -1430,20 +1438,21 @@ export function MiniActivityEditor({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <button
+                  <TactileButton
                     type="button"
+                    variant="opsSecondary"
+                    size="sm"
                     disabled={
                       isPending ||
                       hotspotRows.length >= MINI_ACTIVITY_LIMITS.labelPicture.maxTargets
                     }
                     onClick={addHotspotRow}
-                    className="rbx-btn-white inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-black focus-visible:ring-4 focus-visible:ring-[#43C6FF]/45 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Plus aria-hidden className="size-4" />
                     {t("editor.labelPicture.addHotspot")}
-                  </button>
+                  </TactileButton>
                   {hotspotRows.length >= MINI_ACTIVITY_LIMITS.labelPicture.maxTargets ? (
-                    <span className="text-[11px] font-bold text-[#47648A]">
+                    <span className="text-xs font-semibold text-[var(--ink-secondary)]">
                       {t("editor.labelPicture.hotspotsLimitReached", {
                         max: num(MINI_ACTIVITY_LIMITS.labelPicture.maxTargets),
                       })}
@@ -1456,32 +1465,29 @@ export function MiniActivityEditor({
         </fieldset>
 
         {/* Actions */}
-        <div className="flex flex-wrap items-center gap-3 border-t border-white/80 pt-4">
-          <button
-            type="submit"
-            disabled={isPending}
-            className="rbx-btn-play inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-xs font-black uppercase focus-visible:ring-4 focus-visible:ring-[#43C6FF]/45 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
-          >
+        <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle-ops)] pt-4">
+          <TactileButton type="submit" variant="opsPrimary" size="md" disabled={isPending}>
             <Save aria-hidden className="size-4" />
             {pendingMode === "save"
               ? t("editor.buttons.saving")
               : t("editor.buttons.save")}
-          </button>
+          </TactileButton>
           {savedId ? (
-            <button
+            <TactileButton
               type="button"
+              variant="opsDanger"
+              size="md"
               disabled={isPending}
               onClick={handleDelete}
-              className="rbx-btn-red inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-xs font-black uppercase focus-visible:ring-4 focus-visible:ring-[#43C6FF]/45 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
             >
               <Trash2 aria-hidden className="size-4" />
               {pendingMode === "delete"
                 ? t("editor.buttons.deleting")
                 : t("editor.buttons.delete")}
-            </button>
+            </TactileButton>
           ) : null}
         </div>
       </form>
-    </section>
+    </SurfaceCard>
   );
 }

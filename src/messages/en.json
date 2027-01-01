@@ -1162,7 +1162,17 @@
     "title": "Oops — Bibo tripped over a wire!",
     "description": "Something unexpected happened. Try reloading this page or head back home.",
     "tryAgain": "Try again",
-    "goHome": "Go home"
+    "goHome": "Go home",
+    "studentTitle": "Bibo hit a loose wire!",
+    "studentDescription": "Something went wrong while loading your quest. Try again or head back to your quests.",
+    "backToQuests": "Back to Quests",
+    "teacherTitle": "Could not load this teacher view",
+    "teacherDescription": "An unexpected issue interrupted this page. Try reloading or return to the teacher workspace.",
+    "backToTeacher": "Teacher Dashboard",
+    "adminTitle": "Could not load this admin console page",
+    "adminDescription": "An unexpected issue interrupted this view. Try reloading or return to the admin dashboard.",
+    "backToAdmin": "Admin Dashboard",
+    "loadingLabel": "Loading content"
   },
   "TeacherSchedule": {
     "metaTitle": "Chapter schedule",
