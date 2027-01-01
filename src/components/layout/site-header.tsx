@@ -9,15 +9,12 @@ export async function SiteHeader() {
 
   return (
     <SiteHeaderGate>
-      <header className="rbx-topbar sticky top-0 z-40 w-full">
-        <div
-          aria-hidden
-          className="h-1 w-full bg-gradient-to-r from-[#00C476] via-[#00A2FF] via-60% to-[#8B3DFF]"
-        />
+      <header className="sticky top-0 z-40 w-full border-b-2 border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+        <div aria-hidden className="h-1 w-full bg-[var(--brand-teal)]" />
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-3 px-4">
           <Link
             href="/"
-            className="flex min-w-0 items-center gap-2.5 rounded-2xl px-1.5 py-1 transition-transform hover:scale-[1.03]"
+            className="cj-focus-ring flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl px-1.5 py-1 transition-opacity hover:opacity-90"
             aria-label={t("brand")}
           >
             <Image

@@ -5,8 +5,24 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-nunito), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+    --font-heading: var(--font-display), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
     --font-sans: var(--font-nunito), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+    --color-canvas: var(--bg-canvas);
+    --color-canvas-ops: var(--bg-canvas-ops);
+    --color-surface-elevated: var(--surface-elevated);
+    --color-surface-recessed: var(--surface-recessed);
+    --color-surface-recessed-ops: var(--surface-recessed-ops);
+    --color-border-subtle: var(--border-subtle);
+    --color-border-subtle-ops: var(--border-subtle-ops);
+    --color-border-strong: var(--border-strong);
+    --color-ink-primary: var(--ink-primary);
+    --color-ink-secondary: var(--ink-secondary);
+    --color-brand-teal: var(--brand-teal);
+    --color-quest-gold: var(--quest-gold);
+    --color-quest-cobalt: var(--quest-cobalt);
+    --color-quest-emerald: var(--quest-emerald);
+    --color-quest-coral: var(--quest-coral);
+    --color-ops-violet: var(--ops-violet);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -47,41 +63,80 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Creative Juniors Official Brand Palette
-   Teal #009B85 | Royal Purple #7C2A90 | Berry Pink #EC1D5A | Tangerine #F6921E | Gold #FBB03B */
+/* ============================================================================
+   TACTILE ARCADE FIELDBOOK DESIGN SYSTEM TOKENS
+   Sunlit Paper Student Canvas (#FAF8F3) + Calm Neutral Ops Canvas (#F6F8FB)
+   All text/button pairings verified for WCAG 2.1 AA contrast (>= 4.5:1)
+   ============================================================================ */
 :root {
-    --background: #f5f9ff;
-    --foreground: #1b1f3b;
-    --card: #ffffff;
-    --card-foreground: #1b1f3b;
-    --popover: #ffffff;
-    --popover-foreground: #1b1f3b;
-    --primary: #009b85;
+    /* Tactile Arcade Fieldbook semantic tokens */
+    --bg-canvas: #FAF8F3;
+    --bg-canvas-ops: #F6F8FB;
+    --surface-elevated: #FFFFFF;
+    --surface-recessed: #F0ECE1;
+    --surface-recessed-ops: #EEF2F7;
+    --border-subtle: #DFD9C9;
+    --border-subtle-ops: #DCE3EE;
+    --border-strong: #C2B9A3;
+    --ink-primary: #14213D;
+    --ink-secondary: #475569;
+    --brand-teal: #007F6D;
+    --brand-teal-hover: #006859;
+    --brand-teal-lip: #005246;
+    --quest-gold: #F5B700;
+    --quest-gold-ink: #6B4200;
+    --quest-gold-lip: #B88600;
+    --quest-cobalt: #1B6EF3;
+    --quest-cobalt-hover: #155CD1;
+    --quest-cobalt-lip: #124EB0;
+    --quest-emerald: #108A4F;
+    --quest-emerald-btn: #0D7A45;
+    --quest-emerald-hover: #0B6A3B;
+    --quest-emerald-lip: #0A6137;
+    --quest-coral: #CC1F50;
+    --quest-coral-hover: #B01843;
+    --quest-coral-lip: #961338;
+    --ops-violet: #6D28D9;
+    --ops-violet-hover: #5B21B6;
+    --ops-violet-lip: #4C1D95;
+
+    /* Core shadcn theme mappings */
+    --background: var(--bg-canvas);
+    --foreground: var(--ink-primary);
+    --card: var(--surface-elevated);
+    --card-foreground: var(--ink-primary);
+    --popover: var(--surface-elevated);
+    --popover-foreground: var(--ink-primary);
+    --primary: var(--brand-teal);
     --primary-foreground: #ffffff;
-    --secondary: #f3e8ff;
-    --secondary-foreground: #581a68;
-    --muted: #eef4fc;
-    --muted-foreground: #525b7a;
-    --accent: #fff3e0;
-    --accent-foreground: #9a4f06;
-    --destructive: #ec1d5a;
-    --border: #dce7f7;
-    --input: #d6e2f5;
-    --ring: #009b85;
-    --chart-1: #009b85;
-    --chart-2: #7c2a90;
-    --chart-3: #f6921e;
-    --chart-4: #ec1d5a;
-    --chart-5: #fbb03b;
+    --secondary: #f3eeff;
+    --secondary-foreground: #531ca8;
+    --muted: var(--surface-recessed);
+    --muted-foreground: var(--ink-secondary);
+    --accent: #fff5d6;
+    --accent-foreground: var(--quest-gold-ink);
+    --destructive: var(--quest-coral);
+    --border: var(--border-subtle);
+    --input: var(--border-subtle);
+    --ring: var(--quest-cobalt);
+    --chart-1: var(--brand-teal);
+    --chart-2: var(--ops-violet);
+    --chart-3: var(--quest-gold);
+    --chart-4: var(--quest-coral);
+    --chart-5: var(--quest-cobalt);
     --radius: 1rem;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #1b1f3b;
-    --sidebar-primary: #009b85;
+    --sidebar: var(--surface-elevated);
+    --sidebar-foreground: var(--ink-primary);
+    --sidebar-primary: var(--brand-teal);
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #eef4fc;
-    --sidebar-accent-foreground: #1b1f3b;
-    --sidebar-border: #dce7f7;
-    --sidebar-ring: #009b85;
+    --sidebar-accent: var(--surface-recessed-ops);
+    --sidebar-accent-foreground: var(--ink-primary);
+    --sidebar-border: var(--border-subtle-ops);
+    --sidebar-ring: var(--quest-cobalt);
+}
+
+@utility font-display {
+  font-family: var(--font-display), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -98,6 +153,183 @@
 
 html[lang="bn"] body {
   font-family: var(--font-bengali), var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+}
+
+html[lang="bn"] .font-display,
+html[lang="bn"] .font-heading {
+  font-family: var(--font-bengali), var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ============================================================================
+   TACTILE ARCADE FIELDBOOK UTILITY CLASSES
+   Crisp 2px borders + physical 3px pressable bottom lip (zero blurry glass)
+   ============================================================================ */
+
+.cj-canvas {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+.cj-canvas-ops {
+  background-color: var(--bg-canvas-ops);
+  color: var(--ink-primary);
+}
+
+.cj-card {
+  background-color: var(--surface-elevated);
+  border: 2px solid var(--border-subtle);
+  box-shadow: 0 3px 0 var(--border-strong);
+}
+
+.cj-card-ops {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-subtle-ops);
+  box-shadow: 0 1px 2px rgba(20, 33, 61, 0.05);
+}
+
+.cj-well {
+  background-color: var(--surface-recessed);
+  border: 2px solid var(--border-subtle);
+}
+
+.cj-well-ops {
+  background-color: var(--surface-recessed-ops);
+  border: 1px solid var(--border-subtle-ops);
+}
+
+.cj-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.cj-focus-ring:focus-visible {
+  outline: 2px solid var(--quest-cobalt);
+  outline-offset: 2px;
+}
+
+.cj-btn-tactile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--cj-btn-border, var(--border-subtle));
+  background-color: var(--cj-btn-bg, var(--surface-elevated));
+  color: var(--cj-btn-ink, var(--ink-primary));
+  box-shadow: 0 3px 0 var(--cj-btn-lip, var(--border-strong));
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  user-select: none;
+  transition:
+    transform 110ms cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    box-shadow 110ms ease,
+    background-color 110ms ease,
+    border-color 110ms ease;
+}
+
+.cj-btn-tactile:hover:not(:disabled) {
+  background-color: var(--cj-btn-bg-hover, var(--bg-canvas));
+}
+
+.cj-btn-tactile:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--cj-btn-lip, var(--border-strong));
+}
+
+.cj-btn-tactile:focus-visible {
+  outline: 2px solid var(--quest-cobalt);
+  outline-offset: 2px;
+}
+
+.cj-btn-tactile:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.cj-btn-teal {
+  --cj-btn-bg: var(--brand-teal);
+  --cj-btn-bg-hover: var(--brand-teal-hover);
+  --cj-btn-border: var(--brand-teal-lip);
+  --cj-btn-lip: var(--brand-teal-lip);
+  --cj-btn-ink: #ffffff;
+}
+
+.cj-btn-emerald {
+  --cj-btn-bg: var(--quest-emerald-btn);
+  --cj-btn-bg-hover: var(--quest-emerald-hover);
+  --cj-btn-border: var(--quest-emerald-lip);
+  --cj-btn-lip: var(--quest-emerald-lip);
+  --cj-btn-ink: #ffffff;
+}
+
+.cj-btn-cobalt {
+  --cj-btn-bg: var(--quest-cobalt);
+  --cj-btn-bg-hover: var(--quest-cobalt-hover);
+  --cj-btn-border: var(--quest-cobalt-lip);
+  --cj-btn-lip: var(--quest-cobalt-lip);
+  --cj-btn-ink: #ffffff;
+}
+
+.cj-btn-coral {
+  --cj-btn-bg: var(--quest-coral);
+  --cj-btn-bg-hover: var(--quest-coral-hover);
+  --cj-btn-border: var(--quest-coral-lip);
+  --cj-btn-lip: var(--quest-coral-lip);
+  --cj-btn-ink: #ffffff;
+}
+
+.cj-btn-gold {
+  --cj-btn-bg: var(--quest-gold);
+  --cj-btn-bg-hover: #e5ac00;
+  --cj-btn-border: var(--quest-gold-lip);
+  --cj-btn-lip: var(--quest-gold-lip);
+  --cj-btn-ink: var(--quest-gold-ink);
+}
+
+.cj-btn-violet {
+  --cj-btn-bg: var(--ops-violet);
+  --cj-btn-bg-hover: var(--ops-violet-hover);
+  --cj-btn-border: var(--ops-violet-lip);
+  --cj-btn-lip: var(--ops-violet-lip);
+  --cj-btn-ink: #ffffff;
+}
+
+.cj-btn-surface {
+  --cj-btn-bg: var(--surface-elevated);
+  --cj-btn-bg-hover: var(--bg-canvas);
+  --cj-btn-border: var(--border-subtle);
+  --cj-btn-lip: var(--border-strong);
+  --cj-btn-ink: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cj-btn-tactile,
+  .rbx-btn-play,
+  .rbx-btn-blue,
+  .rbx-btn-gold,
+  .rbx-btn-purple,
+  .rbx-btn-red,
+  .rbx-btn-white {
+    transition: none !important;
+  }
+  .cj-btn-tactile:active:not(:disabled),
+  .rbx-btn-play:hover:not(:disabled),
+  .rbx-btn-play:active:not(:disabled),
+  .rbx-btn-blue:hover:not(:disabled),
+  .rbx-btn-blue:active:not(:disabled),
+  .rbx-btn-gold:hover:not(:disabled),
+  .rbx-btn-gold:active:not(:disabled),
+  .rbx-btn-purple:hover:not(:disabled),
+  .rbx-btn-purple:active:not(:disabled),
+  .rbx-btn-red:hover:not(:disabled),
+  .rbx-btn-red:active:not(:disabled),
+  .rbx-btn-white:hover:not(:disabled),
+  .rbx-btn-white:active:not(:disabled) {
+    transform: none !important;
+  }
 }
 
 /* ============================================================================
